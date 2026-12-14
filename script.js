@@ -1,23 +1,36 @@
-/* =========================================
+
+/* =========================================================
    ROBOPLAYAY! - MINI AMR ADVENTURE
-   Main Program
-   Mission Simulation + Experiment History
-   + Learning Centre Flow + Comparison
-========================================= */
+   Main Website Script
+   Compatible with the latest index.html
+
+   Current functions:
+   - Welcome and player navigation
+   - Player name validation
+   - Robot connection interface
+   - Robot configuration
+   - Browser-based mission simulation
+   - Mission results
+   - Learning Centre integration
+   - Mission 1 and Mission 2 comparison
+   - Player history using localStorage
+
+   NOTE:
+   Mission movement is currently a browser simulation.
+   Real ESP32-S3 / LD06 communication must be integrated
+   with the actual firmware protocol.
+========================================================= */
+
+
+/* =========================================================
+   1. GLOBAL VARIABLES
+========================================================= */
 
 const $ = (id) => document.getElementById(id);
 
-/* =========================================
-   1. GLOBAL VARIABLES
-========================================= */
+let playerName = "";
 
-let playerName = "Engineer";
-let currentTool = "robot";
-
-let robot = { x: 15, y: 50 };
-let goal = { x: 85, y: 50 };
-let obstacles = [];
-
+let robotConnected = false;
 let missionRunning = false;
 let missionCompleted = false;
 let missionTimer = null;
@@ -29,44 +42,34 @@ let missionAverageSpeed = 0;
 let missionProgress = 0;
 let missionStartTime = 0;
 
-let currentMissionSettings = null;
 let currentMissionStatus = "READY";
-let currentExperimentId = null;
+let currentMissionSettings = null;
 
-/*
-  Experiment flow:
-  - First completed mission = baseline
-  - After Learning Centre, user can retry
-  - Retry keeps the same map
-  - New settings can be adjusted
-  - Second mission is compared with first
-*/
+let missionStartPosition = { x: 15, y: 50 };
+let missionGoalPosition = { x: 85, y: 50 };
+let currentRobotPosition = { x: 15, y: 50 };
+
+let missionOne = null;
+let missionTwo = null;
 
 let experimentSession = {
   id: null,
-  baselineId: null,
   trialNumber: 1,
-  learningCompleted: false
+  missions: []
 };
-
-
-/* =========================================
-   2. STORAGE CONSTANTS
-========================================= */
 
 const HISTORY_KEY = "roboplayHistory";
 const SESSION_KEY = "roboplayExperimentSession";
 
-const MAX_SAFE_SPEED = 0.5;
+const MAX_SIMULATED_SPEED = 0.5;
 const ARENA_WIDTH_METERS = 2;
 
 
-/* =========================================
-   3. NAVIGATION
-========================================= */
+/* =========================================================
+   2. PAGE NAVIGATION
+========================================================= */
 
 function showPage(pageId) {
-
   const target = $(pageId);
 
   if (!target) {
@@ -85,37 +88,36 @@ function showPage(pageId) {
     behavior: "smooth"
   });
 
-  if (pageId === "mapPage") renderMap();
-
-  if (pageId === "settingsPage") updateSettings();
-
-  if (pageId === "historyPage") renderHistory();
-
-  if (pageId === "comparePage") {
-    renderExperimentComparison();
+  if (pageId === "settingsPage") {
+    updateSettings();
   }
 
   if (pageId === "missionPage") {
     renderMissionMap();
     updateMissionDisplay();
   }
+
+  if (pageId === "historyPage") {
+    renderHistory();
+  }
+
+  if (pageId === "comparePage") {
+    renderExperimentComparison();
+  }
 }
 
 
-/* =========================================
-   4. PLAYER
-========================================= */
+/* =========================================================
+   3. PLAYER
+========================================================= */
 
 function startPlayer() {
-
   const input = $("playerName");
   const name = input ? input.value.trim() : "";
 
   if (!name) {
     alert("Please enter your name first!");
-
-    if (input) input.focus();
-
+    input?.focus();
     return;
   }
 
@@ -123,157 +125,157 @@ function startPlayer() {
 
   experimentSession = {
     id: createID(),
-    baselineId: null,
     trialNumber: 1,
-    learningCompleted: false
+    missions: []
   };
+
+  missionOne = null;
+  missionTwo = null;
 
   saveExperimentSession();
 
-  showPage("mapPage");
+  showPage("connectPage");
 }
 
 
-/* =========================================
-   5. ID GENERATOR
-========================================= */
+/* =========================================================
+   4. ID GENERATOR
+========================================================= */
 
 function createID() {
-
   return (
     Date.now().toString(36) +
     Math.random().toString(36).slice(2, 8)
   );
-
 }
 
 
-/* =========================================
-   6. MAP BUILDER
-========================================= */
+/* =========================================================
+   5. ROBOT CONNECTION
+========================================================= */
 
-function selectTool(tool) {
+/*
+  This is a connection interface placeholder.
 
-  currentTool = tool;
+  It does NOT yet establish a real connection to the ESP32-S3.
+  Replace the connection logic with the protocol implemented
+  in the robot firmware.
 
-  document.querySelectorAll(".tool").forEach((button) => {
-    button.classList.remove("active");
+  The expected firmware communication can later use:
+  - HTTP requests
+  - WebSocket
+  - Web Serial
+  - Another agreed communication protocol
+*/
+
+async function connectRobot() {
+  const addressInput = $("robotAddress");
+  const address = addressInput ? addressInput.value.trim() : "";
+
+  if (!address) {
+    setConnectionMessage("Please enter the robot IP address.");
+    addressInput?.focus();
+    return;
+  }
+
+  if (!isValidAddress(address)) {
+    setConnectionMessage("Please enter a valid IP address.");
+    return;
+  }
+
+  setConnectionMessage(
+    "Connection interface is ready. Real firmware communication is not configured yet."
+  );
+
+  setConnectionStatus(false);
+
+  /*
+    IMPORTANT:
+    Do not mark the robot as connected merely because
+    the user clicked this button.
+
+    The actual connection should only be marked successful
+    after the ESP32-S3 responds to a connection request.
+  */
+
+  console.info("Robot address entered:", address);
+}
+
+
+function disconnectRobot() {
+  robotConnected = false;
+
+  setConnectionStatus(false);
+
+  setConnectionMessage(
+    "Robot connection has been marked as disconnected."
+  );
+
+  updateSensorStatus("WAITING");
+}
+
+
+function isValidAddress(value) {
+  const ipv4Pattern =
+    /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+
+  return ipv4Pattern.test(value);
+}
+
+
+function setConnectionStatus(connected) {
+  robotConnected = connected;
+
+  const status = $("connectionStatus");
+  const indicator = $("connectionIndicator");
+
+  if (status) {
+    status.textContent = connected ? "CONNECTED" : "NOT CONNECTED";
+  }
+
+  if (indicator) {
+    indicator.classList.toggle("connected", connected);
+  }
+}
+
+
+function setConnectionMessage(message) {
+  const element = $("connectionMessage");
+
+  if (element) {
+    element.textContent = message;
+  }
+}
+
+
+function updateSensorStatus(status) {
+  const ids = [
+    "lidarStatus",
+    "imuStatus",
+    "controllerStatus"
+  ];
+
+  ids.forEach((id) => {
+    const element = $(id);
+    if (element) element.textContent = status;
   });
-
-  const selectedButton = $(tool + "Tool");
-
-  if (selectedButton) {
-    selectedButton.classList.add("active");
-  }
-
 }
 
 
-function placeObject(event) {
-
-  const arena = $("arena");
-
-  if (!arena) return;
-
-  const rect = arena.getBoundingClientRect();
-
-  const x = (
-    (event.clientX - rect.left) / rect.width
-  ) * 100;
-
-  const y = (
-    (event.clientY - rect.top) / rect.height
-  ) * 100;
-
-  const point = {
-    x: Math.max(5, Math.min(95, x)),
-    y: Math.max(5, Math.min(95, y))
-  };
-
-  if (currentTool === "robot") {
-    robot = point;
-  }
-
-  if (currentTool === "goal") {
-    goal = point;
-  }
-
-  if (currentTool === "obstacle") {
-    obstacles.push(point);
-  }
-
-  renderMap();
-
-}
-
-
-function clearObstacles() {
-
-  obstacles = [];
-
-  renderMap();
-
-}
-
-
-function addMapObject(container, point, emoji, className) {
-
-  const element = document.createElement("div");
-
-  element.className = "arena-object " + className;
-  element.textContent = emoji;
-
-  element.style.left = point.x + "%";
-  element.style.top = point.y + "%";
-
-  container.appendChild(element);
-
-}
-
-
-function renderMap() {
-
-  const arena = $("arena");
-
-  if (!arena) return;
-
-  arena.innerHTML = "";
-
-  addMapObject(arena, robot, "🤖", "robot-object");
-
-  addMapObject(arena, goal, "🏁", "goal-object");
-
-  obstacles.forEach((point) => {
-    addMapObject(arena, point, "🪨", "obstacle-object");
-  });
-
-}
-
-
-const mapArena = $("arena");
-
-if (mapArena) {
-  mapArena.addEventListener("click", placeObject);
-}
-
-
-/* =========================================
-   7. SETTINGS
-========================================= */
+/* =========================================================
+   6. ROBOT CONFIGURATION
+========================================================= */
 
 function getSettings() {
-
   return {
     speed: Number($("speed")?.value || 60),
     safety: Number($("safety")?.value || 20),
     angle: Number($("angle")?.value || 45)
   };
-
 }
 
 
 function updateSettings() {
-
   const settings = getSettings();
 
   if ($("speedValue")) {
@@ -291,60 +293,54 @@ function updateSettings() {
   const prediction = $("predictionText");
 
   if (prediction) {
-
-    let speedDescription = "";
+    let speedDescription = "Medium speed";
 
     if (settings.speed <= 40) {
-      speedDescription = "Low speed command.";
-    } else if (settings.speed <= 70) {
-      speedDescription = "Medium speed command.";
-    } else {
-      speedDescription = "High speed command.";
+      speedDescription = "Low speed";
+    } else if (settings.speed > 70) {
+      speedDescription = "High speed";
     }
 
     prediction.textContent =
       speedDescription +
-      " Safety distance: " + settings.safety + " cm." +
-      " Avoidance angle: " + settings.angle + "°.";
-
+      " command. Safety distance: " +
+      settings.safety +
+      " cm. Avoidance angle: " +
+      settings.angle +
+      " degrees.";
   }
-
 }
 
 
 function goToSettings() {
+  /*
+    The user can proceed to configuration even while
+    the real robot connection is being developed.
+    Mission execution remains a browser simulation.
+  */
 
   showPage("settingsPage");
-
 }
 
 
-/* =========================================
-   8. EXPERIMENT SESSION STORAGE
-========================================= */
+/* =========================================================
+   7. EXPERIMENT SESSION STORAGE
+========================================================= */
 
 function saveExperimentSession() {
-
   try {
-
     localStorage.setItem(
       SESSION_KEY,
       JSON.stringify(experimentSession)
     );
-
   } catch (error) {
-
-    console.error("Could not save experiment session:", error);
-
+    console.error("Session storage error:", error);
   }
-
 }
 
 
 function loadExperimentSession() {
-
   try {
-
     const saved = JSON.parse(
       localStorage.getItem(SESSION_KEY) || "null"
     );
@@ -352,36 +348,22 @@ function loadExperimentSession() {
     if (saved) {
       experimentSession = saved;
     }
-
   } catch (error) {
-
-    console.error("Could not load experiment session:", error);
-
+    console.error("Could not load session:", error);
   }
-
 }
 
 
-/* =========================================
-   9. PREPARE MISSION
-========================================= */
+/* =========================================================
+   8. MISSION PREPARATION
+========================================================= */
 
 function prepareMission() {
-
-  const dx = goal.x - robot.x;
-  const dy = goal.y - robot.y;
-
-  if (Math.hypot(dx, dy) < 1) {
-
-    alert("Robot and goal must be in different positions!");
-
-    return;
-
-  }
+  currentMissionSettings = getSettings();
 
   resetMissionValues();
 
-  currentMissionSettings = getSettings();
+  currentRobotPosition = { ...missionStartPosition };
 
   currentMissionStatus = "READY";
 
@@ -393,24 +375,26 @@ function prepareMission() {
     $("runButton").disabled = false;
   }
 
+  if ($("stopButton")) {
+    $("stopButton").disabled = false;
+  }
+
+  updateSensorStatus(
+    robotConnected ? "CONNECTED" : "SIMULATION"
+  );
+
   renderMissionMap();
   updateMissionDisplay();
 
   showPage("missionPage");
-
 }
 
 
-/* =========================================
-   10. RESET MISSION VALUES
-========================================= */
-
 function resetMissionValues() {
+  clearInterval(missionTimer);
 
   missionRunning = false;
   missionCompleted = false;
-
-  clearInterval(missionTimer);
 
   missionElapsed = 0;
   missionDistance = 0;
@@ -419,56 +403,91 @@ function resetMissionValues() {
   missionProgress = 0;
 
   missionStartTime = 0;
-
-  currentExperimentId = null;
-
-  currentMissionStatus = "READY";
-
 }
 
 
-/* =========================================
-   11. MISSION ARENA
-========================================= */
+/* =========================================================
+   9. MISSION ARENA
+========================================================= */
 
 function renderMissionMap() {
-
   const arena = $("missionArena");
 
   if (!arena) return;
 
   arena.innerHTML = "";
 
-  addMapObject(arena, robot, "🤖", "robot-object");
+  const path = document.createElement("div");
+  path.className = "mission-path";
+  path.style.left = missionStartPosition.x + "%";
+  path.style.top = missionStartPosition.y + "%";
+  path.style.width =
+    (missionGoalPosition.x - missionStartPosition.x) + "%";
 
-  addMapObject(arena, goal, "🏁", "goal-object");
+  arena.appendChild(path);
 
-  obstacles.forEach((point) => {
+  addArenaObject(
+    arena,
+    missionStartPosition,
+    "🤖",
+    "robot-object"
+  );
 
-    addMapObject(
-      arena,
-      point,
-      "🪨",
-      "obstacle-object"
-    );
+  addArenaObject(
+    arena,
+    missionGoalPosition,
+    "🏁",
+    "goal-object"
+  );
 
-  });
-
+  addArenaObject(
+    arena,
+    currentRobotPosition,
+    "🤖",
+    "robot-object current-robot"
+  );
 }
 
 
-/* =========================================
-   12. RUN MISSION
-========================================= */
+function addArenaObject(container, point, emoji, className) {
+  const element = document.createElement("div");
+
+  element.className = "arena-object " + className;
+  element.textContent = emoji;
+
+  element.style.left = point.x + "%";
+  element.style.top = point.y + "%";
+
+  container.appendChild(element);
+
+  return element;
+}
+
+
+function renderMissionRobot(position) {
+  const arena = $("missionArena");
+
+  if (!arena) return;
+
+  const robotElement = arena.querySelector(".current-robot");
+
+  if (!robotElement) return;
+
+  robotElement.style.left = position.x + "%";
+  robotElement.style.top = position.y + "%";
+}
+
+
+/* =========================================================
+   10. RUN MISSION
+========================================================= */
 
 function runMission() {
-
   if (missionRunning || missionCompleted) return;
-
-  missionRunning = true;
 
   currentMissionSettings = getSettings();
 
+  missionRunning = true;
   currentMissionStatus = "RUNNING";
 
   if ($("missionStatus")) {
@@ -479,34 +498,23 @@ function runMission() {
     $("runButton").disabled = true;
   }
 
-  const settings = currentMissionSettings;
-
-  const dx = goal.x - robot.x;
-  const dy = goal.y - robot.y;
+  const dx = missionGoalPosition.x - missionStartPosition.x;
+  const dy = missionGoalPosition.y - missionStartPosition.y;
 
   const mapDistance = Math.hypot(dx, dy);
 
-  /*
-    Browser simulation assumptions:
-
-    100% arena width = 2 meters
-    100% speed command = 0.5 m/s
-
-    Distance is estimated from the map.
-    Obstacles add an estimated detour factor.
-  */
-
-  const directDistance =
+  missionDisplacement =
     (mapDistance / 100) * ARENA_WIDTH_METERS;
 
-  const detourFactor = calculateDetourFactor(settings);
+  const detourFactor = getDetourFactor(
+    currentMissionSettings
+  );
 
-  missionDisplacement = directDistance;
-
-  missionDistance = directDistance * detourFactor;
+  missionDistance = missionDisplacement * detourFactor;
 
   const commandedSpeed =
-    (settings.speed / 100) * MAX_SAFE_SPEED;
+    (currentMissionSettings.speed / 100) *
+    MAX_SIMULATED_SPEED;
 
   const effectiveSpeed = Math.max(commandedSpeed, 0.01);
 
@@ -515,202 +523,104 @@ function runMission() {
 
   missionStartTime = Date.now();
 
-  const startX = robot.x;
-  const startY = robot.y;
-
   missionTimer = setInterval(() => {
-
     if (!missionRunning) return;
-
-    /*
-      Use actual elapsed time.
-      Do not recalculate it after the mission ends.
-    */
 
     missionElapsed =
       (Date.now() - missionStartTime) / 1000;
 
     missionProgress = Math.min(
       100,
-      (missionElapsed / Math.max(estimatedDuration, 0.01)) * 100
+      (missionElapsed / Math.max(estimatedDuration, 0.1)) * 100
     );
 
     const ratio = missionProgress / 100;
 
-    const currentPosition = {
+    currentRobotPosition = {
+      x:
+        missionStartPosition.x +
+        (missionGoalPosition.x - missionStartPosition.x) * ratio,
 
-      x: startX + (goal.x - startX) * ratio,
-
-      y: startY + (goal.y - startY) * ratio
-
+      y:
+        missionStartPosition.y +
+        (missionGoalPosition.y - missionStartPosition.y) * ratio
     };
 
-    renderMissionRobot(currentPosition);
-
+    renderMissionRobot(currentRobotPosition);
     updateMissionDisplay();
 
     if (missionProgress >= 100) {
       finishMission();
     }
-
   }, 100);
-
 }
 
 
-/* =========================================
-   13. DETOUR ESTIMATION
-========================================= */
+/* =========================================================
+   11. DETOUR ESTIMATION
+========================================================= */
 
-function calculateDetourFactor(settings) {
+function getDetourFactor(settings) {
+  /*
+    Placeholder estimation for the browser simulation.
+    Actual obstacle avoidance must use LD06 scan data.
+  */
 
-  if (obstacles.length === 0) return 1;
+  const safetyFactor = settings.safety / 100;
+  const angleFactor = settings.angle / 500;
 
-  let factor = 1;
-
-  obstacles.forEach((obstacle) => {
-
-    const distance = distancePointToLine(
-      obstacle,
-      robot,
-      goal
-    );
-
-    const safetyRange = settings.safety / 2 + 8;
-
-    if (distance < safetyRange) {
-
-      factor += 0.12 + settings.angle / 500;
-
-    }
-
-  });
-
-  return factor;
-
+  return 1 + safetyFactor * 0.1 + angleFactor * 0.1;
 }
 
 
-function distancePointToLine(point, start, end) {
-
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-
-  const lengthSquared = dx * dx + dy * dy;
-
-  if (lengthSquared === 0) {
-
-    return Math.hypot(
-      point.x - start.x,
-      point.y - start.y
-    );
-
-  }
-
-  let t = (
-
-    (point.x - start.x) * dx +
-    (point.y - start.y) * dy
-
-  ) / lengthSquared;
-
-  t = Math.max(0, Math.min(1, t));
-
-  const nearestX = start.x + t * dx;
-  const nearestY = start.y + t * dy;
-
-  return Math.hypot(
-    point.x - nearestX,
-    point.y - nearestY
-  );
-
-}
-/* =========================================
-   14. ROBOT MOVEMENT
-========================================= */
-
-function renderMissionRobot(position) {
-
-  const arena = $("missionArena");
-
-  if (!arena) return;
-
-  const robotElement = arena.querySelector(".robot-object");
-
-  if (!robotElement) return;
-
-  robotElement.style.left = position.x + "%";
-  robotElement.style.top = position.y + "%";
-
-}
-
-
-/* =========================================
-   15. MISSION DISPLAY
-========================================= */
+/* =========================================================
+   12. MISSION TELEMETRY DISPLAY
+========================================================= */
 
 function updateMissionDisplay() {
-
   const settings = currentMissionSettings || getSettings();
 
   const commandedSpeed =
-    (settings.speed / 100) * MAX_SAFE_SPEED;
+    (settings.speed / 100) * MAX_SIMULATED_SPEED;
 
   const currentDistance =
     missionDistance * missionProgress / 100;
 
   if ($("missionTime")) {
-
     $("missionTime").textContent =
       missionElapsed.toFixed(1) + " s";
-
   }
 
   if ($("missionDistance")) {
-
     $("missionDistance").textContent =
       currentDistance.toFixed(2) + " m";
-
   }
 
   if ($("missionSpeed")) {
-
     $("missionSpeed").textContent =
       commandedSpeed.toFixed(2) + " m/s";
-
   }
 
   if ($("missionProgress")) {
-
     $("missionProgress").textContent =
       Math.round(missionProgress) + "%";
-
   }
 
   if ($("progressBar")) {
-
     $("progressBar").style.width =
       missionProgress + "%";
-
   }
-
 }
 
 
-/* =========================================
-   16. FINISH MISSION
-========================================= */
+/* =========================================================
+   13. FINISH MISSION
+========================================================= */
 
 function finishMission() {
-
   if (!missionRunning) return;
 
   clearInterval(missionTimer);
-
-  /*
-    Capture final elapsed time before
-    changing mission state.
-  */
 
   missionElapsed =
     (Date.now() - missionStartTime) / 1000;
@@ -723,39 +633,39 @@ function finishMission() {
   missionAverageSpeed =
     missionDistance / Math.max(missionElapsed, 0.01);
 
+  currentRobotPosition = { ...missionGoalPosition };
+
   currentMissionStatus = "COMPLETED";
 
   if ($("missionStatus")) {
     $("missionStatus").textContent = "COMPLETED";
   }
 
+  if ($("runButton")) {
+    $("runButton").disabled = true;
+  }
+
+  renderMissionRobot(currentRobotPosition);
   updateMissionDisplay();
 
   showResults();
-
 }
 
 
-/* =========================================
-   17. STOP MISSION
-========================================= */
+/* =========================================================
+   14. STOP MISSION
+========================================================= */
 
 function stopMission() {
-
   if (!missionRunning) {
+    currentMissionStatus = "STOPPED";
 
     if ($("missionStatus")) {
       $("missionStatus").textContent = "STOPPED";
     }
 
     return;
-
   }
-
-  /*
-    Save partial result when user stops
-    after the mission has started.
-  */
 
   missionElapsed =
     (Date.now() - missionStartTime) / 1000;
@@ -789,783 +699,629 @@ function stopMission() {
   updateMissionDisplay();
 
   showResults();
-
 }
 
 
-/* =========================================
-   18. RESULTS
-========================================= */
+/* =========================================================
+   15. SAVE MISSION RESULT
+========================================================= */
 
-function showResults() {
-
+function buildMissionResult() {
   const settings = currentMissionSettings || getSettings();
 
-  if ($("resultGreeting")) {
+  return {
+    id: createID(),
+    sessionId: experimentSession.id,
+    trialNumber: experimentSession.trialNumber,
+    name: playerName,
+    date: new Date().toISOString(),
+    displayDate: new Date().toLocaleString("id-ID"),
+    status: currentMissionStatus,
 
-    $("resultGreeting").textContent =
-      "Great job, " + playerName + "!";
+    speedSetting: settings.speed,
+    safety: settings.safety,
+    angle: settings.angle,
 
-  }
-
-  if ($("resultDistance")) {
-
-    $("resultDistance").textContent =
-      missionDistance.toFixed(2) + " m";
-
-  }
-
-  if ($("resultDisplacement")) {
-
-    $("resultDisplacement").textContent =
-      missionDisplacement.toFixed(2) + " m";
-
-  }
-
-  if ($("resultTime")) {
-
-    $("resultTime").textContent =
-      missionElapsed.toFixed(1) + " s";
-
-  }
-
-  if ($("resultAverageSpeed")) {
-
-    $("resultAverageSpeed").textContent =
-      missionAverageSpeed.toFixed(2) + " m/s";
-
-  }
-
-  if ($("resultExplanation")) {
-
-    $("resultExplanation").textContent =
-
-      "Robot menggunakan speed command " +
-      settings.speed + "%, safety distance " +
-      settings.safety + " cm, dan avoidance angle " +
-      settings.angle + "°. Distance adalah estimasi total lintasan, " +
-      "sedangkan displacement adalah perubahan posisi dari titik awal ke goal. " +
-      "Status misi: " + currentMissionStatus + ".";
-
-  }
-
-  /*
-    Save every completed or stopped trial.
-    A stopped trial is stored with STOPPED status.
-  */
-
-  saveResult();
-
-  updateResultActions();
-
-  showPage("resultsPage");
-
-}
-
-
-/* =========================================
-   19. RESULT ACTIONS
-========================================= */
-
-function updateResultActions() {
-
-  const actionContainer =
-    document.querySelector("#resultsPage .wrap-actions") ||
-    $("resultActions");
-
-  if (!actionContainer) return;
-
-  const current = getHistory().find(
-    item => item.id === currentExperimentId
-  );
-
-  if (!current) return;
-
-  if (Number(current.trialNumber) === 1) {
-
-    actionContainer.innerHTML = `
-      <button class="secondary-btn" onclick="showPage('missionPage')">
-        ← Previous Page
-      </button>
-
-      <button class="primary-btn" onclick="showPage('learningPage')">
-        Learning Centre →
-      </button>
-
-      <button class="secondary-btn" onclick="showPage('historyPage')">
-        View History
-      </button>
-    `;
-
-  } else {
-
-    actionContainer.innerHTML = `
-      <button class="primary-btn" onclick="showPage('comparePage')">
-        Compare Experiments →
-      </button>
-
-      <button class="secondary-btn" onclick="showPage('historyPage')">
-        View History
-      </button>
-    `;
-
-  }
-
-}
-
-
-/* =========================================
-   20. HISTORY STORAGE
-========================================= */
-
-function getHistory() {
-
-  try {
-
-    const data = JSON.parse(
-      localStorage.getItem(HISTORY_KEY) || "[]"
-    );
-
-    return Array.isArray(data) ? data : [];
-
-  } catch (error) {
-
-    console.error("Could not read history:", error);
-
-    return [];
-
-  }
-
+    distance: Number(missionDistance.toFixed(2)),
+    displacement: Number(missionDisplacement.toFixed(2)),
+    time: Number(missionElapsed.toFixed(2)),
+    averageSpeed: Number(missionAverageSpeed.toFixed(2)),
+    progress: Number(missionProgress.toFixed(1))
+  };
 }
 
 
 function saveResult() {
-
-  const settings =
-    currentMissionSettings || getSettings();
-
   const history = getHistory();
-
-  const trialNumber =
-    Number(experimentSession.trialNumber) || 1;
-
-  const result = {
-
-    id: createID(),
-
-    sessionId: experimentSession.id,
-
-    trialNumber: trialNumber,
-
-    name: playerName,
-
-    date: new Date().toISOString(),
-
-    displayDate: new Date().toLocaleString("id-ID"),
-
-    status: currentMissionStatus,
-
-    speed: settings.speed,
-
-    safety: settings.safety,
-
-    angle: settings.angle,
-
-    robot: { ...robot },
-
-    goal: { ...goal },
-
-    obstacles: obstacles.map(point => ({ ...point })),
-
-    distance: Number(missionDistance.toFixed(2)),
-
-    displacement: Number(missionDisplacement.toFixed(2)),
-
-    time: Number(missionElapsed.toFixed(2)),
-
-    averageSpeed: Number(missionAverageSpeed.toFixed(2)),
-
-    progress: Number(missionProgress.toFixed(1))
-
-  };
+  const result = buildMissionResult();
 
   history.unshift(result);
 
   try {
-
     localStorage.setItem(
       HISTORY_KEY,
       JSON.stringify(history)
     );
-
-    currentExperimentId = result.id;
-
-    if (trialNumber === 1) {
-
-      experimentSession.baselineId = result.id;
-
-    }
-
-    saveExperimentSession();
-
   } catch (error) {
-
-    console.error("Could not save experiment:", error);
-
-    alert(
-      "The experiment could not be saved. " +
-      "Your browser storage may be full."
-    );
-
+    console.error("Could not save result:", error);
   }
 
-}
+  experimentSession.missions.push(result);
 
-
-/* =========================================
-   21. HISTORY DISPLAY
-========================================= */
-
-function renderHistory() {
-
-  const list = $("historyList");
-
-  if (!list) return;
-
-  const history = getHistory();
-
-  list.innerHTML = "";
-
-  if (history.length === 0) {
-
-    list.textContent =
-      "No experiments yet. Run your first mission!";
-
-    return;
-
-  }
-
-  history.forEach((item, index) => {
-
-    const card = document.createElement("div");
-
-    card.className = "history-item";
-
-    const left = document.createElement("div");
-
-    const title = document.createElement("strong");
-
-    title.textContent =
-      "#" + (index + 1) +
-      " · " + item.name +
-      " · Trial " + (item.trialNumber || 1);
-
-    const date = document.createElement("span");
-
-    date.textContent =
-      item.displayDate || item.date;
-
-    const status = document.createElement("span");
-
-    status.textContent =
-      "Status: " + (item.status || "COMPLETED");
-
-    left.appendChild(title);
-    left.appendChild(document.createElement("br"));
-    left.appendChild(date);
-    left.appendChild(document.createElement("br"));
-    left.appendChild(status);
-
-    const right = document.createElement("div");
-
-    right.textContent =
-      "Speed " + item.speed + "% · " +
-      item.distance + " m · " +
-      item.time + " s";
-
-    card.appendChild(left);
-    card.appendChild(right);
-
-    list.appendChild(card);
-
-  });
-
-}
-
-
-/* =========================================
-   22. CLEAR HISTORY
-========================================= */
-
-function clearHistory() {
-
-  if (!confirm("Delete all experiment history?")) {
-    return;
-  }
-
-  localStorage.removeItem(HISTORY_KEY);
-
-  experimentSession = {
-    id: createID(),
-    baselineId: null,
-    trialNumber: 1,
-    learningCompleted: false
-  };
-
-  saveExperimentSession();
-
-  renderHistory();
-
-}
-
-
-/* =========================================
-   23. GET BASELINE AND LATEST TRIAL
-========================================= */
-
-function getBaselineExperiment() {
-
-  const history = getHistory();
-
-  if (!experimentSession.baselineId) return null;
-
-  return history.find(
-    item => item.id === experimentSession.baselineId
-  ) || null;
-
-}
-
-
-function getLatestSessionExperiment() {
-
-  const history = getHistory();
-
-  const sessionHistory = history.filter(
-    item => item.sessionId === experimentSession.id
-  );
-
-  if (sessionHistory.length === 0) return null;
-
-  return sessionHistory.sort((a, b) => {
-
-    const trialDifference =
-      Number(b.trialNumber || 1) - Number(a.trialNumber || 1);
-
-    if (trialDifference !== 0) return trialDifference;
-
-    return new Date(b.date).getTime() - new Date(a.date).getTime();
-
-  })[0];
-
-}
-/* =========================================
-   24. EXPERIMENT COMPARISON
-========================================= */
-
-function renderExperimentComparison() {
-
-  const output = $("compareAvgSpeed");
-
-  if (!output) return;
-
-  const baseline = getBaselineExperiment();
-
-  const latest = getLatestSessionExperiment();
-
-  if (!baseline || !latest || baseline.id === latest.id) {
-
-    output.innerHTML = `
-      <p>
-        Complete your second mission to compare
-        the first and latest experiments.
-      </p>
-    `;
-
-    return;
-
-  }
-
-  const distanceChange =
-    latest.distance - baseline.distance;
-
-  const displacementChange =
-    latest.displacement - baseline.displacement;
-
-  const timeChange =
-    latest.time - baseline.time;
-
-  const speedChange =
-    latest.averageSpeed - baseline.averageSpeed;
-
-  function changeText(value, unit) {
-
-    const sign = value > 0 ? "+" : "";
-
-    return sign + value.toFixed(2) + " " + unit;
-
-  }
-
-  let conclusion = "";
-
-  if (latest.status !== "COMPLETED") {
-
-    conclusion =
-      "Trial 2 dihentikan sebelum mencapai goal. " +
-      "Karena itu, hasil perbandingan perlu dibaca sebagai data misi parsial.";
-
-  } else if (timeChange < 0 && distanceChange <= 0) {
-
-    conclusion =
-      "Pada Trial 2, waktu tempuh lebih singkat dan jarak tempuh tidak bertambah. " +
-      "Konfigurasi kedua menunjukkan hasil perjalanan yang lebih efisien.";
-
-  } else if (timeChange < 0) {
-
-    conclusion =
-      "Pada Trial 2, robot menyelesaikan perjalanan lebih cepat, " +
-      "meskipun jarak tempuhnya bertambah. Perubahan pengaturan memengaruhi " +
-      "kecepatan dan lintasan robot.";
-
-  } else if (timeChange > 0) {
-
-    conclusion =
-      "Pada Trial 2, waktu tempuh lebih lama. Periksa kembali pengaturan " +
-      "kecepatan, safety distance, dan avoidance angle untuk mengetahui " +
-      "faktor yang memengaruhi perjalanan.";
-
+  if (experimentSession.trialNumber === 1) {
+    missionOne = result;
   } else {
-
-    conclusion =
-      "Waktu tempuh kedua percobaan relatif sama. Perhatikan perubahan " +
-      "jarak, displacement, dan pengaturan robot untuk memahami hasilnya.";
-
+    missionTwo = result;
   }
-
-  output.innerHTML = `
-
-    <div class="comparison-results">
-
-      <h3>Experiment Comparison 🔬</h3>
-
-      <div class="comparison-grid">
-
-        <div class="comparison-card">
-
-          <h4>Experiment 1</h4>
-
-          <p>Trial 1</p>
-
-          <strong>${baseline.distance.toFixed(2)} m</strong>
-          <span>Distance</span>
-
-          <strong>${baseline.displacement.toFixed(2)} m</strong>
-          <span>Displacement</span>
-
-          <strong>${baseline.time.toFixed(2)} s</strong>
-          <span>Time</span>
-
-          <strong>${baseline.averageSpeed.toFixed(2)} m/s</strong>
-          <span>Average Speed</span>
-
-          <hr>
-
-          <p>Speed: ${baseline.speed}%</p>
-          <p>Safety: ${baseline.safety} cm</p>
-          <p>Angle: ${baseline.angle}°</p>
-
-        </div>
-
-        <div class="comparison-card">
-
-          <h4>Experiment 2</h4>
-
-          <p>Trial ${latest.trialNumber}</p>
-
-          <strong>${latest.distance.toFixed(2)} m</strong>
-          <span>Distance</span>
-
-          <strong>${latest.displacement.toFixed(2)} m</strong>
-          <span>Displacement</span>
-
-          <strong>${latest.time.toFixed(2)} s</strong>
-          <span>Time</span>
-
-          <strong>${latest.averageSpeed.toFixed(2)} m/s</strong>
-          <span>Average Speed</span>
-
-          <hr>
-
-          <p>Speed: ${latest.speed}%</p>
-          <p>Safety: ${latest.safety} cm</p>
-          <p>Angle: ${latest.angle}°</p>
-
-        </div>
-
-      </div>
-
-      <div class="comparison-analysis">
-
-        <h4>📊 Result Differences</h4>
-
-        <p>
-          Distance change:
-          <strong>${changeText(distanceChange, "m")}</strong>
-        </p>
-
-        <p>
-          Displacement change:
-          <strong>${changeText(displacementChange, "m")}</strong>
-        </p>
-
-        <p>
-          Time change:
-          <strong>${changeText(timeChange, "s")}</strong>
-        </p>
-
-        <p>
-          Average speed change:
-          <strong>${changeText(speedChange, "m/s")}</strong>
-        </p>
-
-        <hr>
-
-        <h4>Conclusion</h4>
-
-        <p>${conclusion}</p>
-
-      </div>
-
-    </div>
-
-  `;
-
-}
-
-
-/* =========================================
-   25. FILTER-BASED COMPARISON
-========================================= */
-
-function compareExperiments() {
-
-  const history = getHistory();
-
-  const speedFilter = $("compareSpeed")?.value || "all";
-
-  const safetyFilter = $("compareSafety")?.value || "all";
-
-  const angleFilter = $("compareAngle")?.value || "all";
-
-  const filtered = history.filter((item) => {
-
-    let speedOK = true;
-    let safetyOK = true;
-    let angleOK = true;
-
-    if (speedFilter === "low") {
-      speedOK = item.speed >= 20 && item.speed <= 40;
-    }
-
-    if (speedFilter === "mid") {
-      speedOK = item.speed >= 45 && item.speed <= 70;
-    }
-
-    if (speedFilter === "high") {
-      speedOK = item.speed >= 75 && item.speed <= 100;
-    }
-
-    if (safetyFilter === "low") {
-      safetyOK = item.safety >= 10 && item.safety <= 20;
-    }
-
-    if (safetyFilter === "high") {
-      safetyOK = item.safety >= 25 && item.safety <= 50;
-    }
-
-    if (angleFilter === "low") {
-      angleOK = item.angle >= 15 && item.angle <= 45;
-    }
-
-    if (angleFilter === "high") {
-      angleOK = item.angle >= 50 && item.angle <= 90;
-    }
-
-    return speedOK && safetyOK && angleOK;
-
-  });
-
-  const output = $("compareAvgSpeed");
-
-  if (!output) return;
-
-  if (filtered.length === 0) {
-
-    output.textContent =
-      "No experiments match your selected filters.";
-
-    return;
-
-  }
-
-  const avgSpeed = filtered.reduce(
-    (sum, item) => sum + item.averageSpeed, 0
-  ) / filtered.length;
-
-  const avgTime = filtered.reduce(
-    (sum, item) => sum + item.time, 0
-  ) / filtered.length;
-
-  output.innerHTML =
-
-    "<strong>" + filtered.length +
-    " experiments found</strong><br>" +
-
-    "Average speed: " + avgSpeed.toFixed(2) + " m/s<br>" +
-
-    "Average time: " + avgTime.toFixed(2) + " s";
-
-}
-
-
-/* =========================================
-   26. LEARNING CENTRE FLOW
-========================================= */
-
-function finishLearningCentre() {
-
-  /*
-    Ask the user whether they want to run Trial 2.
-    Choosing NO goes directly to History and does not
-    create another experiment record.
-  */
-
-  experimentSession.learningCompleted = true;
 
   saveExperimentSession();
 
-  const tryAgain = window.confirm(
+  return result;
+}
 
-    "Great job! You have completed the Learning Centre.\n\n" +
 
-    "Would you like to try the robot again with new settings?\n\n" +
+/* =========================================================
+   16. RESULTS PAGE
+========================================================= */
 
-    "OK = Try again\nCancel = Go to History"
+function showResults() {
+  const result = saveResult();
 
-  );
-
-  if (!tryAgain) {
-
-    showPage("historyPage");
-
-    return;
-
+  if ($("resultGreeting")) {
+    $("resultGreeting").textContent =
+      "Great job, " + playerName + "!";
   }
 
-  /*
-    Keep the existing map for Trial 2.
-    The baseline record remains saved in history.
-  */
+  if ($("resultDistance")) {
+    $("resultDistance").textContent =
+      missionDistance.toFixed(2) + " m";
+  }
+
+  if ($("resultDisplacement")) {
+    $("resultDisplacement").textContent =
+      missionDisplacement.toFixed(2) + " m";
+  }
+
+  if ($("resultTime")) {
+    $("resultTime").textContent =
+      missionElapsed.toFixed(1) + " s";
+  }
+
+  if ($("resultAverageSpeed")) {
+    $("resultAverageSpeed").textContent =
+      missionAverageSpeed.toFixed(2) + " m/s";
+  }
+
+  if ($("resultStatus")) {
+    $("resultStatus").textContent =
+      currentMissionStatus;
+  }
+
+  if ($("resultStatusDescription")) {
+    $("resultStatusDescription").textContent =
+      currentMissionStatus === "COMPLETED"
+        ? "Your robot has reached the destination."
+        : "The mission was stopped before completion.";
+  }
+
+  if ($("resultTitle")) {
+    $("resultTitle").textContent =
+      experimentSession.trialNumber === 1
+        ? "Mission 1 Results!"
+        : "Mission 2 Results!";
+  }
+
+  if ($("resultExplanation")) {
+    $("resultExplanation").textContent =
+      "Distance is the total path traveled by the robot. " +
+      "Displacement is the straight-line change from its starting " +
+      "position to its final position. Average speed is calculated " +
+      "by dividing distance by travel time. These values are " +
+      "currently generated by the browser simulation.";
+  }
+
+  updateResultActions();
+
+  showPage("resultsPage");
+}
+
+
+/* =========================================================
+   17. RESULT ACTIONS
+========================================================= */
+
+function updateResultActions() {
+  const container =
+    document.querySelector("#resultsPage .wrap-actions");
+
+  if (!container) return;
+
+  if (experimentSession.trialNumber === 1) {
+    container.innerHTML = `
+      <button class="primary-btn" onclick="openLearningCentre()">
+        GO TO LEARNING CENTRE →
+      </button>
+
+      <button class="secondary-btn" onclick="finishSessionAndOpenHistory()">
+        FINISH SESSION
+      </button>
+    `;
+  } else {
+    container.innerHTML = `
+      <button class="primary-btn" onclick="showPage('comparePage')">
+        COMPARE MISSIONS →
+      </button>
+
+      <button class="secondary-btn" onclick="finishSessionAndOpenHistory()">
+        FINISH SESSION
+      </button>
+    `;
+  }
+}
+
+
+/* =========================================================
+   18. LEARNING CENTRE INTEGRATION
+========================================================= */
+
+function openLearningCentre() {
+  showPage("learningPage");
+
+  if (typeof loadLearningCentre === "function") {
+    loadLearningCentre();
+  } else {
+    const mount = $("learningMount");
+
+    if (mount) {
+      mount.innerHTML = `
+        <div class="panel">
+          <h2>Learning Centre</h2>
+          <p>
+            Learning Centre script is not loaded.
+            Please check learningcentre/learning.js.
+          </p>
+          <button class="primary-btn" onclick="showPage('nextStepPage')">
+            CONTINUE
+          </button>
+        </div>
+      `;
+    }
+  }
+}
+
+
+function completeLearningCentre() {
+  experimentSession.learningCompleted = true;
+  saveExperimentSession();
+
+  showPage("nextStepPage");
+}
+
+
+/* =========================================================
+   19. REPEAT MISSION
+========================================================= */
+
+function retryMission() {
+  if (!missionOne) {
+    alert("Mission 1 data was not found.");
+    return;
+  }
 
   experimentSession.trialNumber = 2;
 
   saveExperimentSession();
 
-  resetMissionValues();
-
-  currentMissionSettings = getSettings();
-
-  showPage("settingsPage");
-
-}
-
-
-/* =========================================
-   27. RETRY MISSION
-========================================= */
-
-function retryMission() {
-
-  const baseline = getBaselineExperiment();
-
-  if (baseline) {
-
-    experimentSession.trialNumber = 2;
-
-  } else {
-
-    experimentSession.trialNumber = 1;
-
-  }
-
-  saveExperimentSession();
-
-  resetMissionValues();
-
-  currentMissionSettings = getSettings();
-
-  if ($("missionStatus")) {
-    $("missionStatus").textContent = "READY";
-  }
-
-  if ($("runButton")) {
-    $("runButton").disabled = false;
-  }
-
-  renderMissionMap();
-
-  updateMissionDisplay();
+  /*
+    Mission 2 uses the same mission route.
+    The player can adjust speed, safety distance,
+    and avoidance angle before running again.
+  */
 
   showPage("settingsPage");
-
 }
 
 
-/* =========================================
-   28. START A NEW EXPERIMENT SESSION
-========================================= */
+/* =========================================================
+   20. FINISH SESSION
+========================================================= */
 
-function startNewExperimentSession() {
+function finishSessionAndOpenHistory() {
+  clearInterval(missionTimer);
 
-  experimentSession = {
+  missionRunning = false;
 
-    id: createID(),
-
-    baselineId: null,
-
-    trialNumber: 1,
-
-    learningCompleted: false
-
-  };
-
-  saveExperimentSession();
-
-  resetMissionValues();
-
-  showPage("mapPage");
-
+  showPage("historyPage");
+  renderHistory();
 }
 
 
-/* =========================================
-   29. INITIALIZE APP
-========================================= */
+function startNewSessionFromHistory() {
+  const input = $("playerName");
 
-function initializeApp() {
+  if (input && playerName) {
+    input.value = playerName;
+  }
 
-  loadExperimentSession();
+  showPage("namePage");
+}
 
-  renderMap();
+
+/* =========================================================
+   21. HISTORY STORAGE
+========================================================= */
+
+function getHistory() {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem(HISTORY_KEY) || "[]"
+    );
+
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Could not read history:", error);
+    return [];
+  }
+}
+
+
+function searchPlayerHistory() {
+  const input = $("historyPlayerName");
+  const query = input ? input.value.trim() : "";
+
+  if (!query) {
+    if ($("historySearchMessage")) {
+      $("historySearchMessage").textContent =
+        "Please enter a player name.";
+    }
+
+    renderHistory([]);
+    return;
+  }
+
+  const history = getHistory();
+
+  const matches = history.filter((item) =>
+    String(item.name || "")
+      .toLowerCase()
+      .includes(query.toLowerCase())
+  );
+
+  if ($("historySearchMessage")) {
+    $("historySearchMessage").textContent =
+      matches.length
+        ? matches.length + " mission record(s) found."
+        : "No history found for this player.";
+  }
+
+  renderHistory(matches, query);
+}
+
+
+
+function renderHistory(records = null, playerQuery = "") {
+  const list = $("historyList");
+  if (!list) return;
+
+  const history = records === null ? getHistory() : records;
+
+  if (history.length === 0) {
+    list.innerHTML = `
+      <div class="empty-history">
+        <h3>No History Found</h3>
+        <p>Try searching another player name.</p>
+      </div>
+    `;
+
+    updateHistorySummary([]);
+    return;
+  }
+
+  list.innerHTML = history.map((item) => `
+    <article class="history-session">
+      <div class="history-session-heading">
+        <div>
+          <h3>${escapeHTML(item.name || "Unknown Player")}</h3>
+          <p>${escapeHTML(item.displayDate || "")}</p>
+        </div>
+
+        <button
+          class="secondary-btn"
+          onclick="showHistoryDetail('${item.id}')"
+        >
+          VIEW DETAILS
+        </button>
+      </div>
+    </article>
+  `).join("");
+
+  updateHistorySummary(history, playerQuery);
+}
+
+
+  const grouped = {};
+
+  history.forEach((item) => {
+    const key = item.sessionId || item.id;
+
+    if (!grouped[key]) {
+      grouped[key] = [];
+    }
+
+    grouped[key].push(item);
+  });
+
+  list.innerHTML = Object.entries(grouped)
+    .map(([sessionId, missions]) => {
+      const first = missions[0];
+
+      const missionCards = missions
+        .sort((a, b) =>
+          Number(a.trialNumber || 1) -
+          Number(b.trialNumber || 1)
+        )
+        .map((mission) => `
+          <div class="history-mission">
+            <strong>Mission ${mission.trialNumber || 1}</strong>
+            <span>${escapeHTML(mission.status || "UNKNOWN")}</span>
+            <span>Distance: ${Number(mission.distance || 0).toFixed(2)} m</span>
+            <span>Time: ${Number(mission.time || 0).toFixed(1)} s</span>
+            <button
+              class="secondary-btn"
+              onclick="showHistoryDetail('${mission.id}')"
+            >
+              VIEW DETAILS
+            </button>
+          </div>
+        `).join("");
+
+      return `
+        <article class="history-session">
+          <div class="history-session-heading">
+            <div>
+              <h3>${escapeHTML(first.name || "Unknown Player")}</h3>
+              <p>${escapeHTML(first.displayDate || "")}</p>
+            </div>
+            <span>${missions.length} mission(s)</span>
+          </div>
+          <div class="history-missions">
+            ${missionCards}
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  updateHistorySummary(history, playerQuery);
+
+function updateHistorySummary(records, query = "") {
+  const summary = $("playerHistorySummary");
+
+  if (!summary) return;
+
+  if (!records.length) {
+    summary.style.display = "none";
+    return;
+  }
+
+  summary.style.display = "block";
+
+  const names = [...new Set(
+    records.map((item) => item.name).filter(Boolean)
+  )];
+
+  if ($("historyPlayerDisplay")) {
+    $("historyPlayerDisplay").textContent =
+      query || names.join(", ");
+  }
+
+  const sessionCount = new Set(
+    records.map((item) => item.sessionId || item.id)
+  ).size;
+
+  if ($("historySessionCount")) {
+    $("historySessionCount").textContent = sessionCount;
+  }
+
+  if ($("historyMissionCount")) {
+    $("historyMissionCount").textContent = records.length;
+  }
+}
+
+
+function showHistoryDetail(id) {
+  const history = getHistory();
+
+  const item = history.find((entry) => entry.id === id);
+
+  if (!item) return;
+
+  const detail = $("historyDetail");
+  const content = $("historyDetailContent");
+
+  if (!detail || !content) return;
+
+  detail.style.display = "block";
+
+  content.innerHTML = `
+    <div class="history-detail-grid">
+      <div><strong>Player</strong><span>${escapeHTML(item.name || "-")}</span></div>
+      <div><strong>Date</strong><span>${escapeHTML(item.displayDate || "-")}</span></div>
+      <div><strong>Status</strong><span>${escapeHTML(item.status || "-")}</span></div>
+      <div><strong>Distance</strong><span>${Number(item.distance || 0).toFixed(2)} m</span></div>
+      <div><strong>Displacement</strong><span>${Number(item.displacement || 0).toFixed(2)} m</span></div>
+      <div><strong>Time</strong><span>${Number(item.time || 0).toFixed(1)} s</span></div>
+      <div><strong>Average Speed</strong><span>${Number(item.averageSpeed || 0).toFixed(2)} m/s</span></div>
+      <div><strong>Speed Setting</strong><span>${item.speedSetting ?? "-"}%</span></div>
+      <div><strong>Safety Distance</strong><span>${item.safety ?? "-"} cm</span></div>
+      <div><strong>Avoidance Angle</strong><span>${item.angle ?? "-"}°</span></div>
+    </div>
+  `;
+
+  detail.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+
+function clearHistory() {
+  const confirmed = confirm(
+    "Are you sure you want to delete all saved player history?"
+  );
+
+  if (!confirmed) return;
+
+  localStorage.removeItem(HISTORY_KEY);
+
+  renderHistory([]);
+
+  if ($("historyPlayerName")) {
+    $("historyPlayerName").value = "";
+  }
+
+  if ($("historySearchMessage")) {
+    $("historySearchMessage").textContent =
+      "All history has been cleared.";
+  }
+
+  if ($("historyDetail")) {
+    $("historyDetail").style.display = "none";
+  }
+}
+
+
+/* =========================================================
+   22. MISSION COMPARISON
+========================================================= */
+
+function renderExperimentComparison() {
+  const history = getHistory();
+
+  const sessionRecords = history
+    .filter((item) => item.sessionId === experimentSession.id)
+    .sort((a, b) =>
+      Number(a.trialNumber || 1) -
+      Number(b.trialNumber || 1)
+    );
+
+  const first = sessionRecords.find(
+    (item) => Number(item.trialNumber) === 1
+  );
+
+  const second = sessionRecords.find(
+    (item) => Number(item.trialNumber) === 2
+  );
+
+  if (!first || !second) {
+    const output = $("comparisonResult");
+
+    if (output) {
+      output.textContent =
+        "Both Mission 1 and Mission 2 are required for comparison.";
+    }
+
+    return;
+  }
+
+  setText("compareDistance1", first.distance + " m");
+  setText("compareDisplacement1", first.displacement + " m");
+  setText("compareTime1", first.time + " s");
+  setText("compareSpeed1", first.averageSpeed + " m/s");
+
+  setText("compareDistance2", second.distance + " m");
+  setText("compareDisplacement2", second.displacement + " m");
+  setText("compareTime2", second.time + " s");
+  setText("compareSpeed2", second.averageSpeed + " m/s");
+
+  const output = $("comparisonResult");
+
+  if (output) {
+    const timeDifference =
+      Number(first.time) - Number(second.time);
+
+    const distanceDifference =
+      Number(first.distance) - Number(second.distance);
+
+    output.innerHTML = `
+      <p>
+        <strong>Travel time difference:</strong>
+        ${Math.abs(timeDifference).toFixed(2)} seconds.
+      </p>
+      <p>
+        <strong>Distance difference:</strong>
+        ${Math.abs(distanceDifference).toFixed(2)} meters.
+      </p>
+      <p>
+        ${timeDifference > 0
+          ? "Mission 2 took less time than Mission 1."
+          : timeDifference < 0
+            ? "Mission 2 took more time than Mission 1."
+            : "Both missions took the same amount of time."}
+      </p>
+      <p>
+        Compare the settings and results to understand
+        how speed, safety distance, and avoidance angle
+        affect robot movement.
+      </p>
+    `;
+  }
+}
+
+
+/* =========================================================
+   23. UTILITY FUNCTIONS
+========================================================= */
+
+function setText(id, value) {
+  const element = $(id);
+
+  if (element) {
+    element.textContent = value;
+  }
+}
+
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    };
+
+    return entities[character];
+  });
+}
+
+
+/* =========================================================
+   24. KEYBOARD SUPPORT
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const playerInput = $("playerName");
+
+  if (playerInput) {
+    playerInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        startPlayer();
+      }
+    });
+  }
+
+  const historyInput = $("historyPlayerName");
+
+  if (historyInput) {
+    historyInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        searchPlayerHistory();
+      }
+    });
+  }
 
   updateSettings();
-
-  renderHistory();
-
-}
-
-
-/* =========================================
-   30. START
-========================================= */
-
-initializeApp();
+  loadExperimentSession();
+});
