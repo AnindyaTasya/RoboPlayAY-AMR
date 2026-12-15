@@ -1,0 +1,182 @@
+
+<article class="learning-slide pythagoras-slide">
+
+  <span class="slide-number">MATERIAL 05</span>
+
+  <h2 class="material-title">
+    📐 Pythagoras dan Jarak Lurus
+  </h2>
+
+  <p>
+    Pernah tidak, kamu ingin pergi ke suatu tempat,
+    tetapi malah melewati jalan memutar?
+    Padahal ada jalan pintas yang lebih pendek.
+    Robot juga bisa mengalami hal yang sama!
+  </p>
+
+  <h3>📍 Dua Jenis Jarak</h3>
+
+  <div class="example-box">
+    <ul>
+      <li>
+        <strong>Jarak tempuh</strong> adalah panjang seluruh
+        lintasan yang dilewati robot.
+      </li>
+      <li>
+        <strong>Jarak lurus</strong> adalah jarak langsung
+        dari posisi awal menuju posisi akhir.
+      </li>
+    </ul>
+
+    <p>
+      Contohnya, robot berjalan 3 meter ke kanan,
+      lalu 4 meter ke depan. Jarak tempuhnya 7 meter,
+      tetapi jarak lurusnya lebih pendek.
+    </p>
+  </div>
+
+   <img
+    src="learningcentre/images/pythagoras.jpg"
+    alt="Hubungan kecepatan, jarak, dan waktu"
+    class="material-image"
+    onerror="this.style.display='none'"
+
+  <h3>🧮 Formula Corner</h3>
+
+  <div class="formula-box">
+    <strong>c = √(a² + b²)</strong>
+    <span>Rumus Pythagoras untuk menghitung sisi miring.</span>
+  </div>
+
+  <div class="example-box">
+    <strong>Keterangan:</strong>
+    <ul>
+      <li>a = perubahan posisi pada sumbu X (m)</li>
+      <li>b = perubahan posisi pada sumbu Y (m)</li>
+      <li>c = jarak lurus (m)</li>
+    </ul>
+  </div>
+
+  <h3>📊 Visualisasi Posisi Robot</h3>
+
+  <div class="chart-box">
+
+    <svg viewBox="0 0 500 350" role="img"
+         aria-label="Segitiga Pythagoras untuk posisi robot">
+
+      <line x1="80" y1="275" x2="400" y2="275"
+            stroke="#233858" stroke-width="2"/>
+
+      <line x1="80" y1="275" x2="80" y2="35"
+            stroke="#233858" stroke-width="2"/>
+
+      <line x1="80" y1="275" x2="320" y2="275"
+            stroke="#55b9ff" stroke-width="5"/>
+
+      <line x1="320" y1="275" x2="320" y2="95"
+            stroke="#55b9ff" stroke-width="5"/>
+
+      <line x1="80" y1="275" x2="320" y2="95"
+            stroke="#ff477e" stroke-width="5"/>
+
+      <rect x="305" y="260" width="15" height="15"
+            fill="none" stroke="#233858" stroke-width="2"/>
+
+      <circle cx="80" cy="275" r="9" fill="#8bd64c"/>
+      <circle cx="320" cy="95" r="9" fill="#ff477e"/>
+
+      <text x="55" y="300" fill="#233858" font-size="14">Start</text>
+      <text x="330" y="90" fill="#233858" font-size="14">Finish</text>
+
+      <text x="190" y="300" fill="#287ed1" font-size="15">a = 3 m</text>
+      <text x="335" y="190" fill="#287ed1" font-size="15">b = 4 m</text>
+
+      <text x="165" y="160" fill="#ff477e" font-size="17"
+            font-weight="bold">c = 5 m</text>
+
+    </svg>
+
+    <small>Ilustrasi lintasan 3–4–5 meter.</small>
+  </div>
+
+  <h3>🧮 Let's Calculate!</h3>
+
+  <div class="interactive-box">
+
+    <p>
+      Masukkan perubahan posisi robot pada sumbu X
+      dan sumbu Y untuk menghitung jarak lurusnya.
+    </p>
+
+    <label for="pythX">Perubahan posisi X (m)</label>
+    <input id="pythX" type="number" value="3" step="0.1">
+
+    <label for="pythY">Perubahan posisi Y (m)</label>
+    <input id="pythY" type="number" value="4" step="0.1">
+
+    <button class="material-btn" onclick="calculatePythagoras()">
+      CALCULATE DISTANCE
+    </button>
+
+    <div id="pythResult" class="material-result">
+      Hasil perhitungan akan muncul di sini.
+    </div>
+
+  </div>
+
+  <h3>🤖 AMR Connection</h3>
+
+  <div class="robot-note">
+    <p>
+      Robot dapat mengetahui posisi pada sumbu X dan Y
+      melalui sistem navigasi dan estimasi pergerakannya.
+      Dengan mengetahui posisi awal dan akhir,
+      jarak lurus dapat dihitung menggunakan Pythagoras.
+    </p>
+    <p>
+      Jarak lurus dapat digunakan untuk membandingkan
+      panjang lintasan yang dilalui robot dengan
+      jarak langsung menuju tujuan.
+    </p>
+  </div>
+
+  <div class="robot-note">
+    🎉 <strong>Congratulations, Engineer!</strong>
+    <p>
+      Kamu sudah menyelesaikan lima materi dasar
+      tentang gerakan Mini AMR. Sekarang, saatnya
+      mencoba pengetahuanmu pada misi berikutnya!
+    </p>
+  </div>
+
+</article>
+
+<script>
+function calculatePythagoras() {
+  const x = Number(
+    document.getElementById("pythX").value
+  );
+
+  const y = Number(
+    document.getElementById("pythY").value
+  );
+
+  const result = document.getElementById("pythResult");
+
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y)
+  ) {
+    result.textContent = "Masukkan nilai yang valid.";
+    return;
+  }
+
+  const distance = Math.sqrt(x * x + y * y);
+
+  result.innerHTML =
+    `c = √(x² + y²)<br>` +
+    `c = √(${x}² + ${y}²)<br>` +
+    `c = √(${(x*x).toFixed(2)} + ${(y*y).toFixed(2)})<br>` +
+    `<strong>Jarak lurus = ${distance.toFixed(3)} m</strong>`;
+}
+</script>

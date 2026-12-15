@@ -2,9 +2,9 @@
 /* =========================================================
    ROBOPLAYAY! - MINI AMR ADVENTURE
    Main Website Script
-   Compatible with the latest index.html
+   Compatible with the original index.html
 
-   Current functions:
+   FEATURES:
    - Welcome and player navigation
    - Player name validation
    - Robot connection interface
@@ -170,7 +170,9 @@ function createID() {
 
 async function connectRobot() {
   const addressInput = $("robotAddress");
-  const address = addressInput ? addressInput.value.trim() : "";
+  const address = addressInput
+    ? addressInput.value.trim()
+    : "";
 
   if (!address) {
     setConnectionMessage("Please enter the robot IP address.");
@@ -188,15 +190,6 @@ async function connectRobot() {
   );
 
   setConnectionStatus(false);
-
-  /*
-    IMPORTANT:
-    Do not mark the robot as connected merely because
-    the user clicked this button.
-
-    The actual connection should only be marked successful
-    after the ESP32-S3 responds to a connection request.
-  */
 
   console.info("Robot address entered:", address);
 }
@@ -230,7 +223,9 @@ function setConnectionStatus(connected) {
   const indicator = $("connectionIndicator");
 
   if (status) {
-    status.textContent = connected ? "CONNECTED" : "NOT CONNECTED";
+    status.textContent = connected
+      ? "CONNECTED"
+      : "NOT CONNECTED";
   }
 
   if (indicator) {
@@ -257,10 +252,133 @@ function updateSensorStatus(status) {
 
   ids.forEach((id) => {
     const element = $(id);
-    if (element) element.textContent = status;
+
+    if (element) {
+      element.textContent = status;
+    }
   });
 }
 
+
+/* =========================================
+   ROBOT EXPLORER - START & GOAL SELECTION
+========================================= */
+
+let explorerSelectionMode = "start";
+
+let explorerStartPosition = {
+  x: 18,
+  y: 78
+};
+
+let explorerGoalPosition = {
+  x: 82,
+  y: 22
+};
+
+
+// Select whether the user wants to place START or GOAL
+function setMapSelectionMode(mode) {
+
+  explorerSelectionMode = mode;
+
+  const startButton = document.getElementById("selectStartBtn");
+  const goalButton = document.getElementById("selectGoalBtn");
+  const hint = document.getElementById("mapSelectionHint");
+
+  startButton?.classList.toggle("active", mode === "start");
+  goalButton?.classList.toggle("active", mode === "goal");
+
+  if (hint) {
+    hint.textContent =
+      mode === "start"
+        ? "Click on the map to place your START position."
+        : "Click on the map to place your GOAL position.";
+  }
+}
+
+
+// Handle map click
+function handleExplorerMapClick(event) {
+
+  const map = document.getElementById("explorerMap");
+
+  if (!map) return;
+
+  const rect = map.getBoundingClientRect();
+
+  const x = Math.max(
+    2,
+    Math.min(98, ((event.clientX - rect.left) / rect.width) * 100)
+  );
+
+  const y = Math.max(
+    2,
+    Math.min(98, ((event.clientY - rect.top) / rect.height) * 100)
+  );
+
+  if (explorerSelectionMode === "start") {
+
+    explorerStartPosition = { x, y };
+
+  } else {
+
+    explorerGoalPosition = { x, y };
+
+  }
+
+  renderExplorerMarkers();
+  updateSelectedDestination();
+}
+
+
+// Update marker positions
+function renderExplorerMarkers() {
+
+  const startMarker = document.getElementById("explorerRobot");
+  const goalMarker = document.getElementById("destinationMarker");
+
+  if (startMarker) {
+    startMarker.style.left = explorerStartPosition.x + "%";
+    startMarker.style.top = explorerStartPosition.y + "%";
+  }
+
+  if (goalMarker) {
+    goalMarker.style.left = explorerGoalPosition.x + "%";
+    goalMarker.style.top = explorerGoalPosition.y + "%";
+  }
+}
+
+
+// Update selected destination summary
+function updateSelectedDestination() {
+
+  const summary = document.getElementById(
+    "selectedDestinationSummary"
+  );
+
+  if (summary) {
+    summary.textContent =
+      `Start: (${explorerStartPosition.x.toFixed(0)}%, ` +
+      `${explorerStartPosition.y.toFixed(0)}%) | ` +
+      `Goal: (${explorerGoalPosition.x.toFixed(0)}%, ` +
+      `${explorerGoalPosition.y.toFixed(0)}%)`;
+  }
+}
+
+
+// Initialize map
+function initializeExplorerMap() {
+
+  renderExplorerMarkers();
+  updateSelectedDestination();
+
+}
+
+// Run when the page is loaded
+document.addEventListener("DOMContentLoaded", () => {
+  initializeExplorerMap();
+});
 
 /* =========================================================
    6. ROBOT CONFIGURATION
@@ -315,7 +433,7 @@ function updateSettings() {
 function goToSettings() {
   /*
     The user can proceed to configuration even while
-    the real robot connection is being developed.
+    real robot communication is being developed.
     Mission execution remains a browser simulation.
   */
 
@@ -347,6 +465,21 @@ function loadExperimentSession() {
 
     if (saved) {
       experimentSession = saved;
+
+      if (!Array.isArray(experimentSession.missions)) {
+        experimentSession.missions = [];
+      }
+
+      const firstMission = experimentSession.missions.find(
+        (item) => Number(item.trialNumber) === 1
+      );
+
+      const secondMission = experimentSession.missions.find(
+        (item) => Number(item.trialNumber) === 2
+      );
+
+      missionOne = firstMission || null;
+      missionTwo = secondMission || null;
     }
   } catch (error) {
     console.error("Could not load session:", error);
@@ -363,7 +496,9 @@ function prepareMission() {
 
   resetMissionValues();
 
-  currentRobotPosition = { ...missionStartPosition };
+  missionsStartPosition = { ...explorerStartPosition };
+  missionGoalPosition = { ...explorerGoalPosition };
+  currentRobotPosition = { ...missionsStartPosition }; 
 
   currentMissionStatus = "READY";
 
@@ -418,9 +553,11 @@ function renderMissionMap() {
   arena.innerHTML = "";
 
   const path = document.createElement("div");
+
   path.className = "mission-path";
   path.style.left = missionStartPosition.x + "%";
   path.style.top = missionStartPosition.y + "%";
+
   path.style.width =
     (missionGoalPosition.x - missionStartPosition.x) + "%";
 
@@ -438,13 +575,6 @@ function renderMissionMap() {
     missionGoalPosition,
     "🏁",
     "goal-object"
-  );
-
-  addArenaObject(
-    arena,
-    currentRobotPosition,
-    "🤖",
-    "robot-object current-robot"
   );
 }
 
@@ -469,7 +599,8 @@ function renderMissionRobot(position) {
 
   if (!arena) return;
 
-  const robotElement = arena.querySelector(".current-robot");
+  const robotElement =
+    arena.querySelector(".current-robot");
 
   if (!robotElement) return;
 
@@ -498,8 +629,11 @@ function runMission() {
     $("runButton").disabled = true;
   }
 
-  const dx = missionGoalPosition.x - missionStartPosition.x;
-  const dy = missionGoalPosition.y - missionStartPosition.y;
+  const dx =
+    missionGoalPosition.x - missionStartPosition.x;
+
+  const dy =
+    missionGoalPosition.y - missionStartPosition.y;
 
   const mapDistance = Math.hypot(dx, dy);
 
@@ -510,13 +644,15 @@ function runMission() {
     currentMissionSettings
   );
 
-  missionDistance = missionDisplacement * detourFactor;
+  missionDistance =
+    missionDisplacement * detourFactor;
 
   const commandedSpeed =
     (currentMissionSettings.speed / 100) *
     MAX_SIMULATED_SPEED;
 
-  const effectiveSpeed = Math.max(commandedSpeed, 0.01);
+  const effectiveSpeed =
+    Math.max(commandedSpeed, 0.01);
 
   const estimatedDuration =
     missionDistance / effectiveSpeed;
@@ -562,7 +698,7 @@ function runMission() {
 
 function getDetourFactor(settings) {
   /*
-    Placeholder estimation for the browser simulation.
+    Placeholder estimation for browser simulation.
     Actual obstacle avoidance must use LD06 scan data.
   */
 
@@ -578,7 +714,8 @@ function getDetourFactor(settings) {
 ========================================================= */
 
 function updateMissionDisplay() {
-  const settings = currentMissionSettings || getSettings();
+  const settings =
+    currentMissionSettings || getSettings();
 
   const commandedSpeed =
     (settings.speed / 100) * MAX_SIMULATED_SPEED;
@@ -633,7 +770,9 @@ function finishMission() {
   missionAverageSpeed =
     missionDistance / Math.max(missionElapsed, 0.01);
 
-  currentRobotPosition = { ...missionGoalPosition };
+  currentRobotPosition = {
+    ...missionGoalPosition
+  };
 
   currentMissionStatus = "COMPLETED";
 
@@ -707,25 +846,38 @@ function stopMission() {
 ========================================================= */
 
 function buildMissionResult() {
-  const settings = currentMissionSettings || getSettings();
+  const settings =
+    currentMissionSettings || getSettings();
 
   return {
     id: createID(),
+
     sessionId: experimentSession.id,
+
     trialNumber: experimentSession.trialNumber,
+
     name: playerName,
+
     date: new Date().toISOString(),
+
     displayDate: new Date().toLocaleString("id-ID"),
+
     status: currentMissionStatus,
 
     speedSetting: settings.speed,
+
     safety: settings.safety,
+
     angle: settings.angle,
 
     distance: Number(missionDistance.toFixed(2)),
+
     displacement: Number(missionDisplacement.toFixed(2)),
+
     time: Number(missionElapsed.toFixed(2)),
+
     averageSpeed: Number(missionAverageSpeed.toFixed(2)),
+
     progress: Number(missionProgress.toFixed(1))
   };
 }
@@ -733,6 +885,7 @@ function buildMissionResult() {
 
 function saveResult() {
   const history = getHistory();
+
   const result = buildMissionResult();
 
   history.unshift(result);
@@ -765,7 +918,7 @@ function saveResult() {
 ========================================================= */
 
 function showResults() {
-  const result = saveResult();
+  saveResult();
 
   if ($("resultGreeting")) {
     $("resultGreeting").textContent =
@@ -842,17 +995,26 @@ function updateResultActions() {
         GO TO LEARNING CENTRE →
       </button>
 
-      <button class="secondary-btn" onclick="finishSessionAndOpenHistory()">
+      <button
+        class="secondary-btn"
+        onclick="finishSessionAndOpenHistory()"
+      >
         FINISH SESSION
       </button>
     `;
   } else {
     container.innerHTML = `
-      <button class="primary-btn" onclick="showPage('comparePage')">
+      <button
+        class="primary-btn"
+        onclick="showPage('comparePage')"
+      >
         COMPARE MISSIONS →
       </button>
 
-      <button class="secondary-btn" onclick="finishSessionAndOpenHistory()">
+      <button
+        class="secondary-btn"
+        onclick="finishSessionAndOpenHistory()"
+      >
         FINISH SESSION
       </button>
     `;
@@ -868,7 +1030,7 @@ function openLearningCentre() {
   showPage("learningPage");
 
   if (typeof loadLearningCentre === "function") {
-    loadLearningCentre();
+    window.loadLearningCentre();
   } else {
     const mount = $("learningMount");
 
@@ -876,11 +1038,16 @@ function openLearningCentre() {
       mount.innerHTML = `
         <div class="panel">
           <h2>Learning Centre</h2>
+
           <p>
             Learning Centre script is not loaded.
             Please check learningcentre/learning.js.
           </p>
-          <button class="primary-btn" onclick="showPage('nextStepPage')">
+
+          <button
+            class="primary-btn"
+            onclick="showPage('nextStepPage')"
+          >
             CONTINUE
           </button>
         </div>
@@ -892,6 +1059,7 @@ function openLearningCentre() {
 
 function completeLearningCentre() {
   experimentSession.learningCompleted = true;
+
   saveExperimentSession();
 
   showPage("nextStepPage");
@@ -918,6 +1086,12 @@ function retryMission() {
     and avoidance angle before running again.
   */
 
+  resetMissionValues();
+
+  currentRobotPosition = {
+    ...missionStartPosition
+  };
+
   showPage("settingsPage");
 }
 
@@ -932,6 +1106,7 @@ function finishSessionAndOpenHistory() {
   missionRunning = false;
 
   showPage("historyPage");
+
   renderHistory();
 }
 
@@ -945,6 +1120,7 @@ function startNewSessionFromHistory() {
 
   showPage("namePage");
 }
+
 
 
 /* =========================================================
@@ -965,15 +1141,15 @@ function getHistory() {
 }
 
 
+/* SEARCH PLAYER */
+
 function searchPlayerHistory() {
   const input = $("historyPlayerName");
   const query = input ? input.value.trim() : "";
 
   if (!query) {
-    if ($("historySearchMessage")) {
-      $("historySearchMessage").textContent =
-        "Please enter a player name.";
-    }
+    $("historySearchMessage").textContent =
+      "Please enter a player name.";
 
     renderHistory([]);
     return;
@@ -981,31 +1157,31 @@ function searchPlayerHistory() {
 
   const history = getHistory();
 
-  const matches = history.filter((item) =>
+  const matches = history.filter(item =>
     String(item.name || "")
       .toLowerCase()
       .includes(query.toLowerCase())
   );
 
-  if ($("historySearchMessage")) {
-    $("historySearchMessage").textContent =
-      matches.length
-        ? matches.length + " mission record(s) found."
-        : "No history found for this player.";
-  }
+  $("historySearchMessage").textContent =
+    matches.length
+      ? matches.length + " mission record(s) found."
+      : "No history found for this player.";
 
   renderHistory(matches, query);
 }
 
 
+/* RENDER HISTORY */
 
 function renderHistory(records = null, playerQuery = "") {
   const list = $("historyList");
+
   if (!list) return;
 
   const history = records === null ? getHistory() : records;
 
-  if (history.length === 0) {
+  if (!history.length) {
     list.innerHTML = `
       <div class="empty-history">
         <h3>No History Found</h3>
@@ -1017,36 +1193,12 @@ function renderHistory(records = null, playerQuery = "") {
     return;
   }
 
-  list.innerHTML = history.map((item) => `
-    <article class="history-session">
-      <div class="history-session-heading">
-        <div>
-          <h3>${escapeHTML(item.name || "Unknown Player")}</h3>
-          <p>${escapeHTML(item.displayDate || "")}</p>
-        </div>
-
-        <button
-          class="secondary-btn"
-          onclick="showHistoryDetail('${item.id}')"
-        >
-          VIEW DETAILS
-        </button>
-      </div>
-    </article>
-  `).join("");
-
-  updateHistorySummary(history, playerQuery);
-}
-
-
   const grouped = {};
 
-  history.forEach((item) => {
+  history.forEach(item => {
     const key = item.sessionId || item.id;
 
-    if (!grouped[key]) {
-      grouped[key] = [];
-    }
+    if (!grouped[key]) grouped[key] = [];
 
     grouped[key].push(item);
   });
@@ -1055,44 +1207,62 @@ function renderHistory(records = null, playerQuery = "") {
     .map(([sessionId, missions]) => {
       const first = missions[0];
 
-      const missionCards = missions
-        .sort((a, b) =>
-          Number(a.trialNumber || 1) -
-          Number(b.trialNumber || 1)
-        )
-        .map((mission) => `
-          <div class="history-mission">
-            <strong>Mission ${mission.trialNumber || 1}</strong>
-            <span>${escapeHTML(mission.status || "UNKNOWN")}</span>
-            <span>Distance: ${Number(mission.distance || 0).toFixed(2)} m</span>
-            <span>Time: ${Number(mission.time || 0).toFixed(1)} s</span>
-            <button
-              class="secondary-btn"
-              onclick="showHistoryDetail('${mission.id}')"
-            >
-              VIEW DETAILS
-            </button>
+      const missionCards = missions.map(mission => `
+        <div class="history-mission">
+
+          <div class="history-mission-info">
+            <strong>
+              Mission ${mission.trialNumber || 1}
+            </strong>
+
+            <span class="history-status">
+              ${escapeHTML(mission.status || "UNKNOWN")}
+            </span>
+
+            <p>
+              Distance:
+              ${Number(mission.distance || 0).toFixed(2)} m
+              · Time:
+              ${Number(mission.time || 0).toFixed(1)} s
+            </p>
           </div>
-        `).join("");
+
+          <button
+            type="button"
+            class="secondary-btn history-detail-btn"
+            onclick="showHistoryDetail('${String(mission.id)}')">
+            VIEW DETAILS
+          </button>
+
+        </div>
+      `).join("");
 
       return `
         <article class="history-session">
+
           <div class="history-session-heading">
-            <div>
+            <div class="history-player-info">
               <h3>${escapeHTML(first.name || "Unknown Player")}</h3>
               <p>${escapeHTML(first.displayDate || "")}</p>
             </div>
+
             <span>${missions.length} mission(s)</span>
           </div>
+
           <div class="history-missions">
             ${missionCards}
           </div>
+
         </article>
       `;
     })
     .join("");
 
   updateHistorySummary(history, playerQuery);
+}
+
+
+/* PLAYER HISTORY SUMMARY */
 
 function updateHistorySummary(records, query = "") {
   const summary = $("playerHistorySummary");
@@ -1106,9 +1276,403 @@ function updateHistorySummary(records, query = "") {
 
   summary.style.display = "block";
 
-  const names = [...new Set(
-    records.map((item) => item.name).filter(Boolean)
-  )];
+  const names = [
+    ...new Set(records.map(item => item.name).filter(Boolean))
+  ];
+
+  if ($("historyPlayerDisplay")) {
+    $("historyPlayerDisplay").textContent =
+      query || names.join(", ");
+  }
+
+  const sessionCount = new Set(
+    records.map(item => item.sessionId || item.id)
+  ).size;
+
+  $("historySessionCount").textContent = sessionCount;
+  $("historyMissionCount").textContent = records.length;
+}
+
+
+/* OPEN HISTORY DETAIL POPUP */
+
+function showHistoryDetail(id) {
+  console.log("VIEW DETAILS CLICKED:", id);
+
+  const history = getHistory();
+
+  const item = history.find(entry =>
+    String(entry.id) === String(id)
+  );
+
+  if (!item) {
+    alert("Mission data not found.");
+    return;
+  }
+
+  const dialog = $("historyDialog");
+  const content = $("historyDialogContent");
+
+  if (!dialog || !content) {
+    alert("Popup element not found. Please check index.html.");
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="history-detail-player">
+      <small>PLAYER NAME</small>
+      <h3>${escapeHTML(item.name || "-")}</h3>
+    </div>
+
+    <div class="history-detail-grid">
+
+      <div>
+        <strong>📅 Date</strong>
+        <span>${escapeHTML(item.displayDate || "-")}</span>
+      </div>
+
+      <div>
+        <strong>🏁 Mission Status</strong>
+        <span>${escapeHTML(item.status || "-")}</span>
+      </div>
+
+      <div>
+        <strong>📏 Distance</strong>
+        <span>${Number(item.distance || 0).toFixed(2)} m</span>
+      </div>
+
+      <div>
+        <strong>↔️ Displacement</strong>
+        <span>${Number(item.displacement || 0).toFixed(2)} m</span>
+      </div>
+
+      <div>
+        <strong>⏱️ Travel Time</strong>
+        <span>${Number(item.time || 0).toFixed(1)} s</span>
+      </div>
+
+      <div>
+        <strong>⚡ Average Speed</strong>
+        <span>${Number(item.averageSpeed || 0).toFixed(2)} m/s</span>
+      </div>
+
+      <div>
+        <strong>🏎️ Robot Speed</strong>
+        <span>${item.speedSetting ?? "-"}%</span>
+      </div>
+
+      <div>
+        <strong>🛡️ Safety Distance</strong>
+        <span>${item.safety ?? "-"} cm</span>
+      </div>
+
+      <div>
+        <strong>↪️ Avoidance Angle</strong>
+        <span>${item.angle ?? "-"}°</span>
+      </div>
+
+    </div>
+  `;
+
+  dialog.showModal();
+}
+
+
+/* CLOSE HISTORY DETAIL */
+
+function closeHistoryDetail() {
+  const dialog = $("historyDialog");
+
+  if (dialog && dialog.open) {
+    dialog.close();
+  }
+}
+
+
+/* CLEAR HISTORY */
+
+function clearHistory() {
+  const confirmed = confirm(
+    "Are you sure you want to delete all saved player history?"
+  );
+
+  if (!confirmed) return;
+
+  localStorage.removeItem(HISTORY_KEY);
+
+  renderHistory([]);
+
+  if ($("historyPlayerName")) {
+    $("historyPlayerName").value = "";
+  }
+
+  if ($("historySearchMessage")) {
+    $("historySearchMessage").textContent =
+      "All history has been cleared.";
+  }
+}
+
+/* =========================================================
+   22. SEARCH PLAYER HISTORY
+========================================================= */
+
+
+function searchPlayerHistory() {
+  const input = $("historyPlayerName");
+  const query = input ? input.value.trim() : "";
+
+  if (!query) {
+    $("historySearchMessage").textContent =
+      "Please enter a player name.";
+    renderHistory([]);
+    return;
+  }
+
+  const history = getHistory();
+
+  const matches = history.filter(item =>
+    String(item.name || "")
+      .toLowerCase()
+      .includes(query.toLowerCase())
+  );
+
+  $("historySearchMessage").textContent =
+    matches.length
+      ? matches.length + " mission record(s) found."
+      : "No history found for this player.";
+
+  renderHistory(matches, query);
+}
+
+/* =========================================
+   RENDER PLAYER HISTORY
+========================================= */
+
+function renderHistory(records = null, playerQuery = "") {
+
+  const list = $("historyList");
+  if (!list) return;
+
+  const history = records === null ? getHistory() : records;
+
+  if (!history.length) {
+    list.innerHTML = `
+      <div class="empty-history">
+        <h3>No History Found</h3>
+        <p>Try searching another player name.</p>
+      </div>
+    `;
+
+    updateHistorySummary([]);
+    return;
+  }
+
+  const grouped = {};
+
+  history.forEach(item => {
+    const key = item.sessionId || item.id;
+
+    if (!grouped[key]) grouped[key] = [];
+
+    grouped[key].push(item);
+  });
+
+  list.innerHTML = Object.entries(grouped)
+    .map(([sessionId, missions]) => {
+
+      const first = missions[0];
+
+      const missionHTML = missions
+        .sort((a, b) =>
+          Number(a.trialNumber || 1) -
+          Number(b.trialNumber || 1)
+        )
+        .map(mission => `
+          <div class="history-mission">
+
+            <div class="history-mission-info">
+              <strong>
+                Mission ${mission.trialNumber || 1}
+              </strong>
+
+              <span class="history-status">
+                ${escapeHTML(mission.status || "UNKNOWN")}
+              </span>
+
+              <p>
+                Distance:
+                ${Number(mission.distance || 0).toFixed(2)} m
+                · Time:
+                ${Number(mission.time || 0).toFixed(1)} s
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="secondary-btn history-detail-btn"
+              data-history-id="${escapeHTML(String(mission.id))}"
+              onclick="showHistoryDetail(this.dataset.historyId)"
+            >
+              VIEW DETAILS
+            </button>
+
+          </div>
+        `).join("");
+
+      return `
+        <article class="history-session">
+
+          <div class="history-session-heading">
+
+            <div class="history-player-info">
+              <h3>${escapeHTML(first.name || "Unknown Player")}</h3>
+              <p>${escapeHTML(first.displayDate || "")}</p>
+            </div>
+
+            <span class="history-mission-count">
+              ${missions.length} mission(s)
+            </span>
+
+          </div>
+
+          <div class="history-missions">
+            ${missionHTML}
+          </div>
+
+        </article>
+      `;
+
+    }).join("");
+
+  updateHistorySummary(history, playerQuery);
+}
+
+/* =========================================
+   OPEN HISTORY POPUP
+========================================= */
+
+
+function showHistoryDetail(id) {
+
+  console.log("Opening history:", id);
+
+  const history = getHistory();
+
+  const item = history.find(entry =>
+    String(entry.id) === String(id)
+  );
+
+  if (!item) {
+    alert("Mission history not found.");
+    return;
+  }
+
+  const dialog = document.getElementById("historyDialog");
+  const content = document.getElementById("historyDialogContent");
+
+  if (!dialog || !content) {
+    alert("History popup HTML was not found.");
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="history-detail-player">
+      <small>PLAYER NAME</small>
+      <h3>${escapeHTML(item.name || "-")}</h3>
+    </div>
+
+    <div class="history-detail-grid">
+
+      <div>
+        <strong>📅 Date</strong>
+        <span>${escapeHTML(item.displayDate || "-")}</span>
+      </div>
+
+      <div>
+        <strong>🏁 Status</strong>
+        <span>${escapeHTML(item.status || "-")}</span>
+      </div>
+
+      <div>
+        <strong>📏 Distance</strong>
+        <span>${Number(item.distance || 0).toFixed(2)} m</span>
+      </div>
+
+      <div>
+        <strong>↔️ Displacement</strong>
+        <span>${Number(item.displacement || 0).toFixed(2)} m</span>
+      </div>
+
+      <div>
+        <strong>⏱️ Travel Time</strong>
+        <span>${Number(item.time || 0).toFixed(1)} s</span>
+      </div>
+
+      <div>
+        <strong>⚡ Average Speed</strong>
+        <span>${Number(item.averageSpeed || 0).toFixed(2)} m/s</span>
+      </div>
+
+      <div>
+        <strong>🏎️ Robot Speed</strong>
+        <span>${item.speedSetting ?? "-"}%</span>
+      </div>
+
+      <div>
+        <strong>🛡️ Safety Distance</strong>
+        <span>${item.safety ?? "-"} cm</span>
+      </div>
+
+      <div>
+        <strong>↪️ Avoidance Angle</strong>
+        <span>${item.angle ?? "-"}°</span>
+      </div>
+
+    </div>
+  `;
+
+  dialog.showModal();
+}
+
+/* =========================================
+   CLOSE HISTORY POPUP
+========================================= */
+
+function closeHistoryDetail() {
+
+  const modal = $("historyModal");
+
+  if (!modal) return;
+
+  modal.classList.remove("active");
+  modal.setAttribute("aria-hidden", "true");
+
+  document.body.style.overflow = "";
+
+}
+/* =========================================================
+   24. HISTORY SUMMARY
+========================================================= */
+
+function updateHistorySummary(records, query = "") {
+  const summary = $("playerHistorySummary");
+
+  if (!summary) return;
+
+  if (!records.length) {
+    summary.style.display = "none";
+    return;
+  }
+
+  summary.style.display = "block";
+
+  const names = [
+    ...new Set(
+      records
+        .map((item) => item.name)
+        .filter(Boolean)
+    )
+  ];
 
   if ($("historyPlayerDisplay")) {
     $("historyPlayerDisplay").textContent =
@@ -1120,50 +1684,19 @@ function updateHistorySummary(records, query = "") {
   ).size;
 
   if ($("historySessionCount")) {
-    $("historySessionCount").textContent = sessionCount;
+    $("historySessionCount").textContent =
+      sessionCount;
   }
 
   if ($("historyMissionCount")) {
-    $("historyMissionCount").textContent = records.length;
+    $("historyMissionCount").textContent =
+      records.length;
   }
 }
 
-
-function showHistoryDetail(id) {
-  const history = getHistory();
-
-  const item = history.find((entry) => entry.id === id);
-
-  if (!item) return;
-
-  const detail = $("historyDetail");
-  const content = $("historyDetailContent");
-
-  if (!detail || !content) return;
-
-  detail.style.display = "block";
-
-  content.innerHTML = `
-    <div class="history-detail-grid">
-      <div><strong>Player</strong><span>${escapeHTML(item.name || "-")}</span></div>
-      <div><strong>Date</strong><span>${escapeHTML(item.displayDate || "-")}</span></div>
-      <div><strong>Status</strong><span>${escapeHTML(item.status || "-")}</span></div>
-      <div><strong>Distance</strong><span>${Number(item.distance || 0).toFixed(2)} m</span></div>
-      <div><strong>Displacement</strong><span>${Number(item.displacement || 0).toFixed(2)} m</span></div>
-      <div><strong>Time</strong><span>${Number(item.time || 0).toFixed(1)} s</span></div>
-      <div><strong>Average Speed</strong><span>${Number(item.averageSpeed || 0).toFixed(2)} m/s</span></div>
-      <div><strong>Speed Setting</strong><span>${item.speedSetting ?? "-"}%</span></div>
-      <div><strong>Safety Distance</strong><span>${item.safety ?? "-"} cm</span></div>
-      <div><strong>Avoidance Angle</strong><span>${item.angle ?? "-"}°</span></div>
-    </div>
-  `;
-
-  detail.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-}
-
+/* =========================================================
+   26. CLEAR HISTORY
+========================================================= */
 
 function clearHistory() {
   const confirmed = confirm(
@@ -1192,14 +1725,16 @@ function clearHistory() {
 
 
 /* =========================================================
-   22. MISSION COMPARISON
+   27. MISSION COMPARISON
 ========================================================= */
 
 function renderExperimentComparison() {
   const history = getHistory();
 
   const sessionRecords = history
-    .filter((item) => item.sessionId === experimentSession.id)
+    .filter(
+      (item) => item.sessionId === experimentSession.id
+    )
     .sort((a, b) =>
       Number(a.trialNumber || 1) -
       Number(b.trialNumber || 1)
@@ -1224,15 +1759,45 @@ function renderExperimentComparison() {
     return;
   }
 
-  setText("compareDistance1", first.distance + " m");
-  setText("compareDisplacement1", first.displacement + " m");
-  setText("compareTime1", first.time + " s");
-  setText("compareSpeed1", first.averageSpeed + " m/s");
+  setText(
+    "compareDistance1",
+    first.distance + " m"
+  );
 
-  setText("compareDistance2", second.distance + " m");
-  setText("compareDisplacement2", second.displacement + " m");
-  setText("compareTime2", second.time + " s");
-  setText("compareSpeed2", second.averageSpeed + " m/s");
+  setText(
+    "compareDisplacement1",
+    first.displacement + " m"
+  );
+
+  setText(
+    "compareTime1",
+    first.time + " s"
+  );
+
+  setText(
+    "compareSpeed1",
+    first.averageSpeed + " m/s"
+  );
+
+  setText(
+    "compareDistance2",
+    second.distance + " m"
+  );
+
+  setText(
+    "compareDisplacement2",
+    second.displacement + " m"
+  );
+
+  setText(
+    "compareTime2",
+    second.time + " s"
+  );
+
+  setText(
+    "compareSpeed2",
+    second.averageSpeed + " m/s"
+  );
 
   const output = $("comparisonResult");
 
@@ -1248,17 +1813,22 @@ function renderExperimentComparison() {
         <strong>Travel time difference:</strong>
         ${Math.abs(timeDifference).toFixed(2)} seconds.
       </p>
+
       <p>
         <strong>Distance difference:</strong>
         ${Math.abs(distanceDifference).toFixed(2)} meters.
       </p>
+
       <p>
-        ${timeDifference > 0
-          ? "Mission 2 took less time than Mission 1."
-          : timeDifference < 0
-            ? "Mission 2 took more time than Mission 1."
-            : "Both missions took the same amount of time."}
+        ${
+          timeDifference > 0
+            ? "Mission 2 took less time than Mission 1."
+            : timeDifference < 0
+              ? "Mission 2 took more time than Mission 1."
+              : "Both missions took the same amount of time."
+        }
       </p>
+
       <p>
         Compare the settings and results to understand
         how speed, safety distance, and avoidance angle
@@ -1270,7 +1840,7 @@ function renderExperimentComparison() {
 
 
 /* =========================================================
-   23. UTILITY FUNCTIONS
+   28. UTILITY FUNCTIONS
 ========================================================= */
 
 function setText(id, value) {
@@ -1298,7 +1868,7 @@ function escapeHTML(value) {
 
 
 /* =========================================================
-   24. KEYBOARD SUPPORT
+   29. KEYBOARD SUPPORT & INITIALIZATION
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1323,5 +1893,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   updateSettings();
+
   loadExperimentSession();
+
+  if ($("playerHistorySummary")) {
+    $("playerHistorySummary").style.display = "none";
+  }
+
+  if ($("historyDetail")) {
+    $("historyDetail").style.display = "none";
+  }
+
+  console.log(
+    "RoboPlayay! website initialized successfully."
+  );
 });

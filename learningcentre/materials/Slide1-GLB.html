@@ -1,0 +1,309 @@
+
+<article class="learning-slide glb-slide">
+
+  <span class="slide-number">MATERIAL 01</span>
+
+  <h2 class="material-title">
+    🚗 Gerak Lurus Beraturan (GLB)
+  </h2>
+
+  <p>
+    Robot berjalan dari garis start menuju finish.
+    Apa saja yang bisa kita ukur dari gerakan robot?
+  </p>
+
+  <!-- QUESTION -->
+  
+<div class="glb-question-card" id="glbQuestion">
+
+  
+<div class="glb-question-card" id="glbQuestion">
+
+  <h3>💡 Pertanyaan Pemantik</h3>
+  <p>
+    Pilih tiga besaran yang dapat digunakan untuk
+    menceritakan gerakan robot!
+  </p>
+
+  <label class="glb-option">
+    <input type="checkbox" data-correct="true">
+    <span>Jarak</span>
+  </label>
+
+  <label class="glb-option">
+    <input type="checkbox" data-correct="true">
+    <span>Waktu</span>
+  </label>
+
+  <label class="glb-option">
+    <input type="checkbox" data-correct="true">
+    <span>Kecepatan</span>
+  </label>
+
+  <label class="glb-option">
+    <input type="checkbox" data-correct="false">
+    <span>Warna robot</span>
+  </label>
+
+  <button type="button" onclick="
+    const card = document.getElementById('glbQuestion');
+    const options = card.querySelectorAll('.glb-option');
+    const selected = card.querySelectorAll('input:checked');
+    let score = 0;
+
+    options.forEach(option => {
+      const input = option.querySelector('input');
+      const correct = input.dataset.correct === 'true';
+
+      option.style.background = correct ? '#dcfce7' :
+        input.checked ? '#fee2e2' : '#ffffff';
+
+      option.style.borderColor = correct ? '#22c55e' :
+        input.checked ? '#ef4444' : '#dddddd';
+
+      if (correct && input.checked) score++;
+      input.disabled = true;
+    });
+
+    const feedback = card.querySelector('.glb-feedback');
+    feedback.style.display = 'block';
+
+    feedback.innerHTML = selected.length === 3 && score === 3
+      ? '🎉 Hebat! Semua jawaban kamu benar!'
+      : '💡 Belum tepat! Jawaban benar adalah Jarak, Waktu, dan Kecepatan.';
+
+    this.disabled = true;
+  ">
+    CHECK ANSWER
+  </button>
+
+</div>
+
+  <!-- EXPLANATION -->
+  <h3>📚 Apa yang Perlu Kita Ketahui?</h3>
+
+  <div class="example-box">
+    <ul>
+      <li>
+        <strong>Jarak (s)</strong> adalah panjang lintasan
+        yang ditempuh robot. Satuannya meter (m).
+      </li>
+
+      <li>
+        <strong>Waktu (t)</strong> adalah berapa lama
+        robot bergerak. Satuannya sekon (s).
+      </li>
+
+      <li>
+        <strong>Kecepatan (v)</strong> menunjukkan
+        seberapa jauh robot bergerak dalam satu detik.
+        Satuannya meter per sekon (m/s).
+      </li>
+    </ul>
+  </div>
+
+  <!-- FORMULA -->
+  <h3>🧮 Formula Corner</h3>
+
+  <div class="formula-box">
+    <strong>v = s / t</strong>
+    <span>Kecepatan = Jarak ÷ Waktu</span>
+  </div>
+
+  <img
+    src="learningcentre/images/jkw1.jpg"
+    alt="Hubungan kecepatan, jarak, dan waktu"
+    class="material-image"
+    onerror="this.style.display='none'"
+  >
+
+  <div class="example-box">
+    <strong>Ingat!</strong>
+    <p>
+      Jarak, kecepatan, dan waktu merupakan satu paket.
+      Ketiganya saling terhubung. Jika salah satu berubah,
+      besaran lainnya juga dapat berubah.
+    </p>
+
+    <p>
+      Rumus lainnya:
+    </p>
+
+    <strong>s = v × t</strong><br>
+    <strong>t = s / v</strong>
+  </div>
+
+  <!-- MISSION RESULT -->
+  <h3>🤖 Hasil Misi Mini AMR</h3>
+
+  <p>
+    Nah, robot kita sudah berjalan dan datanya sudah
+    diperoleh. Berikut hasil misi yang tersimpan:
+  </p>
+
+  <div class="mission-data">
+
+    <div class="mission-data-item">
+      <span>Jarak Robot</span>
+      <strong data-mission-distance>Belum tersedia</strong>
+    </div>
+
+    <div class="mission-data-item">
+      <span>Waktu Tempuh</span>
+      <strong data-mission-time>Belum tersedia</strong>
+    </div>
+
+    <div class="mission-data-item">
+      <span>Kecepatan Rata-rata</span>
+      <strong data-mission-speed>Belum tersedia</strong>
+    </div>
+
+  </div>
+
+  <!-- DISTANCE TIME GRAPH -->
+  <h3>📈 Grafik Jarak – Waktu</h3>
+
+  <p>
+    Lihat garis yang dibuat robot. Grafik ini
+    menceritakan perubahan jarak terhadap waktu.
+  </p>
+
+  <div class="chart-box">
+    <svg viewBox="0 0 600 310" role="img"
+         aria-label="Grafik contoh jarak terhadap waktu">
+
+      <defs>
+        <pattern id="glbGrid" width="50" height="40"
+                 patternUnits="userSpaceOnUse">
+          <path d="M 50 0 L 0 0 0 40"
+                fill="none" stroke="#dce8f6" stroke-width="1"/>
+        </pattern>
+      </defs>
+
+      <rect x="55" y="20" width="510" height="235"
+            fill="url(#glbGrid)"/>
+
+      <line x1="55" y1="255" x2="565" y2="255"
+            stroke="#233858" stroke-width="3"/>
+
+      <line x1="55" y1="255" x2="55" y2="20"
+            stroke="#233858" stroke-width="3"/>
+
+      <polyline points="55,255 155,215 255,175 355,135 455,95 555,55"
+                fill="none" stroke="#ff477e"
+                stroke-width="5" stroke-linecap="round"/>
+
+      <text x="300" y="295" text-anchor="middle"
+            fill="#233858" font-size="15">Waktu (s)</text>
+
+      <text x="18" y="145" text-anchor="middle"
+            fill="#233858" font-size="15"
+            transform="rotate(-90 18 145)">Jarak (m)</text>
+
+      <text x="55" y="275" fill="#71829a" font-size="12">0</text>
+      <text x="155" y="275" fill="#71829a" font-size="12">1</text>
+      <text x="255" y="275" fill="#71829a" font-size="12">2</text>
+      <text x="355" y="275" fill="#71829a" font-size="12">3</text>
+      <text x="455" y="275" fill="#71829a" font-size="12">4</text>
+      <text x="555" y="275" fill="#71829a" font-size="12">5</text>
+
+    </svg>
+    <small>Ilustrasi grafik jarak terhadap waktu.</small>
+  </div>
+
+  <div class="robot-note">
+    <strong>Bagaimana membaca grafik?</strong>
+    <ul>
+      <li>Garis naik: jarak robot bertambah, berarti robot bergerak.</li>
+      <li>Garis mendatar: jarak tidak berubah, berarti robot berhenti.</li>
+      <li>Garis semakin curam: robot bergerak semakin cepat.</li>
+      <li>Garis lurus dengan kemiringan tetap: kecepatan tetap.</li>
+    </ul>
+  </div>
+
+  <!-- VELOCITY TIME GRAPH -->
+  <h3>⚡ Grafik Kecepatan – Waktu</h3>
+
+  <p>
+    Grafik ini menunjukkan seberapa cepat robot berjalan
+    pada setiap waktu.
+  </p>
+
+  <div class="chart-box">
+    <svg viewBox="0 0 600 310" role="img"
+         aria-label="Grafik contoh kecepatan terhadap waktu">
+
+      <rect x="55" y="20" width="510" height="235"
+            fill="url(#glbGrid)"/>
+
+      <line x1="55" y1="255" x2="565" y2="255"
+            stroke="#233858" stroke-width="3"/>
+
+      <line x1="55" y1="255" x2="55" y2="20"
+            stroke="#233858" stroke-width="3"/>
+
+      <polyline points="55,150 555,150"
+                fill="none" stroke="#287ed1"
+                stroke-width="5" stroke-linecap="round"/>
+
+      <text x="300" y="295" text-anchor="middle"
+            fill="#233858" font-size="15">Waktu (s)</text>
+
+      <text x="18" y="145" text-anchor="middle"
+            fill="#233858" font-size="15"
+            transform="rotate(-90 18 145)">Kecepatan (m/s)</text>
+
+      <text x="65" y="135" fill="#287ed1" font-size="14">
+        Kecepatan tetap
+      </text>
+
+    </svg>
+    <small>Ilustrasi grafik kecepatan tetap.</small>
+  </div>
+
+  <div class="robot-note">
+    <strong>Perhatikan perubahan garis:</strong>
+    <ul>
+      <li>Garis mendatar: kecepatan tetap.</li>
+      <li>Garis naik: robot mempercepat gerakan.</li>
+      <li>Garis turun: robot melambat.</li>
+      <li>Garis menyentuh angka nol: robot berhenti.</li>
+    </ul>
+  </div>
+
+  <div class="robot-note">
+    🤖 <strong>AMR Connection</strong>
+    <p>
+      Ketika Mini AMR bergerak lurus dengan kecepatan
+      relatif tetap, gerakannya dapat dijelaskan menggunakan
+      konsep GLB.
+    </p>
+  </div>
+
+</article>
+
+<script>
+function checkGLBAnswer() {
+  const selected = [
+    ...document.querySelectorAll(
+      'input[name="glbAnswer"]:checked'
+    )
+  ].map(item => item.value);
+
+  const result = document.getElementById("glbQuizResult");
+
+  if (!result) return;
+
+  result.hidden = false;
+
+  const correct = ["jarak", "waktu", "kecepatan"];
+
+  const isCorrect =
+    selected.length === correct.length &&
+    correct.every(item => selected.includes(item));
+
+  result.textContent = isCorrect
+    ? "🎉 Benar! Jarak, waktu, dan kecepatan adalah besaran yang dapat digunakan untuk menjelaskan gerakan robot."
+    : "Belum tepat! Coba pilih jarak, waktu, dan kecepatan.";
+}
+</script>

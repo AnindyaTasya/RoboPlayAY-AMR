@@ -1,0 +1,183 @@
+
+<article class="learning-slide differential-slide">
+
+  <span class="slide-number">MATERIAL 04</span>
+
+  <h2 class="material-title">
+    ↪️ Belok dan Arah Mini AMR
+  </h2>
+
+  <p>
+    Tadi kita tahu robot menghitung jarak dari putaran
+    roda. Tetapi robot tidak hanya berjalan lurus.
+    Bagaimana caranya robot bisa berbelok tanpa setir?
+  </p>
+
+  <div class="robot-note">
+    <strong>Rahasia gerakan robot ada pada dua roda!</strong>
+    <p>
+      Robot dapat berbelok dengan membuat roda kiri
+      dan roda kanan berputar dengan kecepatan berbeda.
+    </p>
+  </div>
+
+  <h3>🚗 Mengenal Differential Drive</h3>
+
+  <p>
+    Bayangkan kamu berjalan bergandengan dengan teman.
+    Jika teman di sebelah kiri berjalan lebih cepat,
+    arah gerakan kalian akan berubah. Prinsip serupa
+    digunakan pada robot differential drive.
+  </p>
+
+  <div class="example-box">
+    <strong>Perhatikan hubungan kedua roda:</strong>
+    <ul>
+      <li>Kecepatan kedua roda sama: robot bergerak lurus.</li>
+      <li>Roda kiri lebih cepat: robot berbelok ke kanan.</li>
+      <li>Roda kanan lebih cepat: robot berbelok ke kiri.</li>
+      <li>Kedua roda berputar berlawanan arah: robot dapat berputar di tempat.</li>
+    </ul>
+  </div>
+
+   <img
+    src="learningcentre/images/differential-drive.jpg"
+    alt="Hubungan kecepatan, jarak, dan waktu"
+    class="material-image"
+    onerror="this.style.display='none'"
+
+  <h3>🧮 Formula Corner</h3>
+
+  <div class="formula-box">
+    <strong>v = (v kiri + v kanan) / 2</strong>
+    <span>Kecepatan translasi robot</span>
+  </div>
+
+  <div class="formula-box">
+    <strong>ω = (v kanan − v kiri) / L</strong>
+    <span>Kecepatan sudut robot (rad/s)</span>
+  </div>
+
+  <div class="formula-box">
+    <strong>θ = ω × t</strong>
+    <span>Perubahan sudut (radian)</span>
+  </div>
+
+  <div class="example-box">
+    <strong>Keterangan:</strong>
+    <ul>
+      <li>v kiri = kecepatan roda kiri (m/s)</li>
+      <li>v kanan = kecepatan roda kanan (m/s)</li>
+      <li>L = jarak antara kedua roda (m)</li>
+      <li>ω = kecepatan sudut robot (rad/s)</li>
+      <li>t = waktu (s)</li>
+      <li>θ = perubahan sudut (rad)</li>
+    </ul>
+  </div>
+
+  <h3>🧮 Let's Try!</h3>
+
+  <div class="interactive-box">
+
+    <p>
+      Masukkan kecepatan masing-masing roda untuk
+      melihat bagaimana Mini AMR bergerak.
+    </p>
+
+    <label for="diffLeft">Kecepatan roda kiri (m/s)</label>
+    <input id="diffLeft" type="number" value="0.2" step="0.01">
+
+    <label for="diffRight">Kecepatan roda kanan (m/s)</label>
+    <input id="diffRight" type="number" value="0.4" step="0.01">
+
+    <label for="diffTrack">Jarak antar roda (m)</label>
+    <input id="diffTrack" type="number" value="0.2" min="0.01" step="0.01">
+
+    <label for="diffTime">Waktu gerakan (s)</label>
+    <input id="diffTime" type="number" value="2" min="0.01" step="0.1">
+
+    <button class="material-btn" onclick="calculateDifferentialDrive()">
+      CALCULATE MOVEMENT
+    </button>
+
+    <div id="diffResult" class="material-result">
+      Hasil perhitungan akan muncul di sini.
+    </div>
+
+  </div>
+
+  <h3>🤖 Implementasi pada Mini AMR</h3>
+
+  <div class="robot-note">
+    <p>
+      Mini AMR menggunakan dua roda penggerak.
+      Dengan mengatur kecepatan motor kiri dan kanan,
+      robot dapat bergerak lurus, berbelok, atau berputar.
+    </p>
+
+    <p>
+      Sistem ini juga membantu robot mengikuti jalur
+      dan melakukan manuver ketika menghindari rintangan.
+    </p>
+  </div>
+
+</article>
+
+<script>
+function calculateDifferentialDrive() {
+  const left = Number(
+    document.getElementById("diffLeft").value
+  );
+
+  const right = Number(
+    document.getElementById("diffRight").value
+  );
+
+  const track = Number(
+    document.getElementById("diffTrack").value
+  );
+
+  const time = Number(
+    document.getElementById("diffTime").value
+  );
+
+  const result = document.getElementById("diffResult");
+
+  if (
+    !Number.isFinite(left) ||
+    !Number.isFinite(right) ||
+    !Number.isFinite(track) ||
+    !Number.isFinite(time) ||
+    track <= 0 ||
+    time < 0
+  ) {
+    result.textContent = "Masukkan nilai yang valid.";
+    return;
+  }
+
+  const linear = (left + right) / 2;
+  const angular = (right - left) / track;
+  const angleRad = angular * time;
+  const angleDeg = angleRad * 180 / Math.PI;
+
+  let movement = "Robot bergerak lurus.";
+
+  if (left > right) {
+    movement = "Roda kiri lebih cepat. Robot berbelok ke kanan.";
+  } else if (right > left) {
+    movement = "Roda kanan lebih cepat. Robot berbelok ke kiri.";
+  }
+
+  if (left === 0 && right === 0) {
+    movement = "Kedua roda berhenti.";
+  }
+
+  result.innerHTML =
+    `Kecepatan translasi = (${left} + ${right}) / 2<br>` +
+    `<strong>v = ${linear.toFixed(3)} m/s</strong><br><br>` +
+    `Kecepatan sudut = (${right} − ${left}) / ${track}<br>` +
+    `<strong>ω = ${angular.toFixed(3)} rad/s</strong><br><br>` +
+    `Sudut selama ${time} s = ${angleDeg.toFixed(2)}°<br>` +
+    `<strong>${movement}</strong>`;
+}
+</script>

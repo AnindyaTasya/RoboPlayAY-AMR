@@ -1,0 +1,186 @@
+
+<article class="learning-slide odometry-slide">
+
+  <span class="slide-number">MATERIAL 03</span>
+
+  <h2 class="material-title">
+    ⚙️ Keliling Roda dan Odometri
+  </h2>
+
+  <p>
+    Tadi kita sudah melihat jarak robot melalui angka
+    dan grafik. Tapi, dari mana robot tahu dia sudah
+    berjalan sejauh itu?
+  </p>
+
+  <div class="robot-note">
+    <strong>Jawabannya ada di roda!</strong>
+    <p>
+      Satu kali roda berputar penuh, robot secara ideal
+      bergerak sejauh satu keliling roda. Jika robot
+      mengetahui jumlah putaran rodanya, robot dapat
+      memperkirakan jarak yang sudah ditempuh.
+    </p>
+  </div>
+
+  <h3>🔵 Apa itu Keliling Roda?</h3>
+
+  <p>
+    Keliling roda adalah panjang lintasan pada tepi
+    roda untuk satu putaran penuh.
+  </p>
+
+   <img
+    src="learningcentre/images/odometri.jpg"
+    alt="Hubungan kecepatan, jarak, dan waktu"
+    class="material-image"
+    onerror="this.style.display='none'"
+
+  <div class="formula-box">
+    <strong>K = 2 × π × r</strong>
+    <span>Atau K = π × d</span>
+  </div>
+
+  <div class="example-box">
+    <ul>
+      <li>K = keliling roda (m)</li>
+      <li>r = jari-jari roda (m)</li>
+      <li>d = diameter roda (m)</li>
+      <li>π ≈ 3,14</li>
+    </ul>
+  </div>
+
+  <h3>🤖 Ukuran Roda Mini AMR</h3>
+
+  <div class="mission-data">
+
+    <div class="mission-data-item">
+      <span>Diameter Roda</span>
+      <strong>80 mm</strong>
+    </div>
+
+    <div class="mission-data-item">
+      <span>Jari-jari</span>
+      <strong>40 mm</strong>
+    </div>
+
+    <div class="mission-data-item">
+      <span>Keliling Roda</span>
+      <strong>25,13 cm</strong>
+    </div>
+
+  </div>
+
+  <div class="example-box">
+    <strong>Contoh perhitungan:</strong><br>
+    d = 80 mm = 0,08 m<br>
+    K = π × d<br>
+    K = 3,14 × 0,08<br>
+    <strong>K ≈ 0,2512 m</strong>
+    <p>
+      Artinya, dalam kondisi ideal tanpa slip,
+      satu putaran roda menghasilkan gerakan
+      sekitar 0,2512 meter.
+    </p>
+  </div>
+
+  <h3>🔎 Mengenal Encoder dan Pulsa</h3>
+
+  <p>
+    Pada motor terdapat encoder yang membantu
+    menghitung putaran roda. Ketika roda berputar,
+    encoder menghasilkan sinyal pulsa.
+  </p>
+
+  <div class="robot-note">
+    <strong>Contoh sederhana:</strong>
+    <p>
+      Misalkan satu putaran penuh menghasilkan 20 pulsa.
+      Jika encoder membaca 100 pulsa:
+    </p>
+    <p>
+      Jumlah putaran = 100 / 20 = 5 putaran
+    </p>
+    <p>
+      Jarak = 5 × 20,4 cm = 102 cm
+    </p>
+    <small>
+      Angka 20 pulsa dan 20,4 cm merupakan ilustrasi
+      contoh pembelajaran, bukan spesifikasi encoder
+      aktual Mini AMR.
+    </small>
+  </div>
+
+  <h3>🧮 Let's Calculate!</h3>
+
+  <div class="interactive-box">
+
+    <label for="odoDiameter">Diameter roda (mm)</label>
+    <input id="odoDiameter" type="number" value="80" min="1">
+
+    <label for="odoPulses">Jumlah pulsa encoder</label>
+    <input id="odoPulses" type="number" value="100" min="0">
+
+    <label for="odoPulsesPerRev">
+      Pulsa per satu putaran
+    </label>
+    <input id="odoPulsesPerRev" type="number" value="20" min="1">
+
+    <button class="material-btn" onclick="calculateOdometry()">
+      CALCULATE DISTANCE
+    </button>
+
+    <div id="odoResult" class="material-result">
+      Hasil perhitungan akan muncul di sini.
+    </div>
+
+  </div>
+
+  <div class="robot-note">
+    🤖 <strong>AMR Connection</strong>
+    <p>
+      Mini AMR menggunakan roda dan motor encoder
+      untuk membantu memperkirakan jarak pergerakan.
+      Hasil odometri dapat dipengaruhi oleh slip roda,
+      kondisi permukaan, dan ketepatan pembacaan encoder.
+    </p>
+  </div>
+
+</article>
+
+<script>
+function calculateOdometry() {
+  const diameter = Number(
+    document.getElementById("odoDiameter").value
+  );
+
+  const pulses = Number(
+    document.getElementById("odoPulses").value
+  );
+
+  const pulsesPerRev = Number(
+    document.getElementById("odoPulsesPerRev").value
+  );
+
+  const result = document.getElementById("odoResult");
+
+  if (
+    diameter <= 0 ||
+    pulses < 0 ||
+    pulsesPerRev <= 0
+  ) {
+    result.textContent = "Masukkan nilai yang valid.";
+    return;
+  }
+
+  const circumference = Math.PI * diameter / 1000;
+  const revolutions = pulses / pulsesPerRev;
+  const distance = revolutions * circumference;
+
+  result.innerHTML =
+    `Keliling roda = π × d = ${circumference.toFixed(4)} m<br>` +
+    `Jumlah putaran = ${pulses} / ${pulsesPerRev} = ${revolutions.toFixed(2)}<br>` +
+    `Jarak = putaran × keliling roda<br>` +
+    `<strong>Jarak = ${distance.toFixed(3)} meter</strong>`;
+}
+</script>

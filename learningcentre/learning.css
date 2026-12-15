@@ -1,11 +1,12 @@
 
 /* =========================================
    ROBOPLAYAY! - LEARNING CENTRE
-   Complete Learning Centre Stylesheet
+   Main Shared Styles
 ========================================= */
 
 #learningRoot {
   --navy: #10264b;
+  --deep-navy: #071a35;
   --blue: #55b9ff;
   --pink: #ff477e;
   --yellow: #ffd75e;
@@ -28,6 +29,11 @@
 #learningRoot *::before,
 #learningRoot *::after {
   box-sizing: border-box;
+}
+
+#learningRoot button,
+#learningRoot input {
+  font: inherit;
 }
 
 /* BACKGROUND */
@@ -118,11 +124,26 @@
 
 #learningRoot .learning-star {
   position: absolute;
-  top: 120px;
-  right: 14%;
   color: var(--yellow);
   font-size: 28px;
   animation: lcTwinkle 2.5s ease-in-out infinite;
+}
+
+#learningRoot .star-one {
+  top: 120px;
+  right: 14%;
+}
+
+#learningRoot .star-two {
+  top: 350px;
+  left: 10%;
+  animation-delay: .5s;
+}
+
+#learningRoot .star-three {
+  top: 650px;
+  right: 20%;
+  animation-delay: 1s;
 }
 
 @keyframes lcTwinkle {
@@ -130,6 +151,7 @@
     opacity: .5;
     transform: scale(.8) rotate(0);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.2) rotate(15deg);
@@ -223,6 +245,7 @@
   border: 3px solid #502d38;
   border-radius: 9px;
   background: var(--yellow);
+  text-align: center;
 }
 
 #learningRoot .hanging-arm {
@@ -254,7 +277,7 @@
 #learningRoot .learning-container {
   position: relative;
   z-index: 3;
-  width: min(100% - 30px, 950px);
+  width: min(100% - 30px, 1000px);
   margin: 0 auto;
 }
 
@@ -273,7 +296,7 @@
   font-size: .78rem;
   font-weight: 1000;
   letter-spacing: 1px;
-  box-shadow: 0 4px 0 #071a35;
+  box-shadow: 0 4px 0 var(--deep-navy);
 }
 
 #learningRoot .learning-heading h1 {
@@ -281,7 +304,7 @@
   color: white;
   font-family: "Fredoka", sans-serif;
   font-size: clamp(2rem, 5vw, 3.5rem);
-  text-shadow: 0 5px 0 #071a35;
+  text-shadow: 0 5px 0 var(--deep-navy);
 }
 
 #learningRoot .learning-heading p {
@@ -299,7 +322,7 @@
   border: 3px solid white;
   border-radius: 18px;
   background: var(--cream);
-  box-shadow: 0 5px 0 #071a35;
+  box-shadow: 0 5px 0 var(--deep-navy);
 }
 
 #learningRoot .learning-progress-info {
@@ -325,14 +348,20 @@
 }
 
 #learningRoot .learning-progress-bar {
-  width: 0;
   height: 100%;
   border-radius: 20px;
   background: linear-gradient(90deg, #55b9ff, #8bd64c);
   transition: width .35s ease;
 }
 
-/* SLIDE CONTENT */
+#learningRoot .learning-progress-title {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 800;
+}
+
+/* SLIDE WRAPPER */
 
 #learningRoot .learning-slide-content {
   min-height: 390px;
@@ -340,7 +369,7 @@
   border: 4px solid white;
   border-radius: 25px;
   background: var(--cream);
-  box-shadow: 0 7px 0 #071a35;
+  box-shadow: 0 7px 0 var(--deep-navy);
 }
 
 #learningRoot .learning-slide {
@@ -352,6 +381,7 @@
     opacity: 0;
     transform: translateY(12px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -428,6 +458,16 @@
   font-size: .9rem;
 }
 
+#learningRoot .material-image {
+  display: block;
+  width: 100%;
+  max-width: 650px;
+  height: auto;
+  margin: 18px auto;
+  border-radius: 16px;
+  object-fit: contain;
+}
+
 #learningRoot .example-box {
   margin: 18px 0;
   padding: 18px;
@@ -451,9 +491,11 @@
   color: #36752d;
 }
 
+/* DATA CARDS */
+
 #learningRoot .mission-data {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 16px;
 }
@@ -478,6 +520,66 @@
   color: var(--navy);
   font-family: "Fredoka", sans-serif;
   font-size: 1.35rem;
+}
+
+/* INTERACTIVE COMPONENTS */
+
+#learningRoot .interactive-box {
+  margin: 18px 0;
+  padding: 20px;
+  border: 2px solid #d4e5f6;
+  border-radius: 17px;
+  background: white;
+}
+
+#learningRoot .interactive-box label {
+  display: block;
+  margin: 12px 0 5px;
+  color: var(--navy);
+  font-weight: 800;
+}
+
+#learningRoot .interactive-box input {
+  width: 100%;
+  padding: 11px;
+  border: 2px solid #c8d9eb;
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+#learningRoot .material-btn {
+  margin-top: 12px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--navy);
+  background: var(--yellow);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+#learningRoot .material-result {
+  margin-top: 15px;
+  padding: 13px;
+  border-radius: 12px;
+  background: #edffdf;
+  color: #285c25;
+  font-weight: 800;
+  line-height: 1.7;
+}
+
+#learningRoot .chart-box {
+  margin: 18px 0;
+  padding: 15px;
+  border: 2px solid #d4e5f6;
+  border-radius: 16px;
+  background: white;
+}
+
+#learningRoot .chart-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* LOADING AND ERROR */
@@ -531,7 +633,7 @@
   color: white;
   background: #315780;
   border: 2px solid #7ea9d4;
-  box-shadow: 0 4px 0 #071a35;
+  box-shadow: 0 4px 0 var(--deep-navy);
 }
 
 #learningRoot .learning-next {
@@ -570,7 +672,7 @@
   background: var(--pink);
 }
 
-/* BACK TO ROBOT */
+/* BACK BUTTON AND FOOTER */
 
 #learningRoot .learning-back-wrapper {
   display: flex;
@@ -598,6 +700,10 @@
   font-size: .8rem;
 }
 
+#learningRoot .footer-robot {
+  font-size: 2rem;
+}
+
 /* RESPONSIVE */
 
 @media (max-width: 700px) {
@@ -617,6 +723,10 @@
     grid-column: 1 / -1;
     grid-row: 2;
   }
+
+  #learningRoot .mission-data {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 450px) {
@@ -624,13 +734,150 @@
     width: calc(100% - 20px);
   }
 
-  #learningRoot .mission-data {
-    grid-template-columns: 1fr 1fr;
-  }
-
   #learningRoot .learning-nav-btn {
     min-width: 0;
     padding: 12px 8px;
     font-size: .8rem;
   }
+
+  #learningRoot .learning-slide-content {
+    padding: 15px;
+  }
+}
+
+.glb-checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.glb-checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 15px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.glb-checkbox-option input {
+  width: 17px;
+  height: 17px;
+  accent-color: #267fc0;
+}
+
+.glb-checkbox-option.answer-correct {
+  background: #dcfce7;
+  border-color: #22c55e;
+  color: #166534;
+}
+
+.glb-checkbox-option.answer-wrong {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.glb-checkbox-option.answer-correct input {
+  accent-color: #16a34a;
+}
+
+.glb-checkbox-option.answer-wrong input {
+  accent-color: #dc2626;
+}
+
+.glb-question-feedback {
+  display: none;
+  margin-top: 18px;
+  padding: 15px;
+  border-radius: 13px;
+  line-height: 1.6;
+}
+
+.glb-question-feedback.success,
+.glb-question-feedback.error {
+  display: block;
+}
+
+.glb-question-feedback.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.glb-question-feedback.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+#checkGLBQuestion:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#glbQuestion .glb-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  margin: 8px 0;
+  border: 2px solid #dddddd;
+  border-radius: 12px;
+  transition: 0.3s;
+}
+
+#glbQuestion .glb-option input {
+  width: 17px;
+  height: 17px;
+  accent-color: #287fc1;
+}
+
+#glbQuestion .glb-option span {
+  font-weight: 700;
+}
+
+#glbQuestion button {
+  margin-top: 12px;
+  padding: 13px 20px;
+  background: #ffdc60;
+  color: #17304f;
+  border: none;
+  border-radius: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+#glbQuestion .glb-feedback {
+  padding: 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  background: #e8f5ff;
+  color: #17304f;
+}
+
+/* FIX TEXT COLOR GLB ANSWER OPTIONS */
+
+#glbQuestion .glb-option,
+#glbQuestion .glb-option span {
+  color: #17304f !important;
+  opacity: 1 !important;
+  font-weight: 800 !important;
+}
+
+/* Teks jawaban benar */
+#glbQuestion .glb-option:has(input:checked) {
+  color: #166534 !important;
+}
+
+/* Teks jawaban salah */
+#glbQuestion .glb-option span {
+  text-shadow: none !important;
+}
+
+/* Checkbox tetap jelas */
+#glbQuestion .glb-option input {
+  opacity: 1 !important;
+  filter: none !important;
 }

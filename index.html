@@ -5,19 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RoboPlayay! - AMR Adventure</title>
 
-  <!-- MAIN CSS -->
   <link rel="stylesheet" href="style.css">
-
-  <!-- LEARNING CENTRE CSS -->
   <link rel="stylesheet" href="learningcentre/learning.css">
 
-  <!-- GOOGLE FONTS -->
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-  <!-- SKY DECORATION -->
   <div class="sky-decor">
     <div class="cloud cloud-a"></div>
     <div class="cloud cloud-b"></div>
@@ -29,7 +24,6 @@
     <div class="star star-c">✦</div>
   </div>
 
-  <!-- HEADER -->
   <header class="topbar">
     <div class="brand">🤖 RoboPlayay!</div>
     <div class="top-pill">MINI AMR ADVENTURE</div>
@@ -37,14 +31,9 @@
 
   <main>
 
-    <!-- ================================================== -->
-    <!-- 1. WELCOME PAGE                                    -->
-    <!-- Halaman awal hanya berisi Start dan Player History -->
-    <!-- ================================================== -->
+    <!-- WELCOME PAGE -->
     <section class="page active" id="homePage">
-
       <div class="hero">
-
         <div class="hero-badge">WELCOME, LITTLE ENGINEER!</div>
 
         <div class="logo-title">
@@ -60,9 +49,7 @@
           Mobile Robot moves, avoids obstacles, and reaches its destination.
         </p>
 
-        <!-- ROBOT DECORATION -->
         <div class="hero-robots">
-
           <div class="cartoon-robot robot-orange">
             <div class="antenna"></div>
             <div class="robot-head"><i></i><i></i><b></b></div>
@@ -83,12 +70,9 @@
             <div class="robot-body"><span>☻</span></div>
             <div class="robot-legs"><i></i><i></i></div>
           </div>
-
         </div>
 
-        <!-- WELCOME PAGE BUTTONS -->
         <div class="hero-actions">
-
           <button class="primary-btn big-btn" onclick="showPage('namePage')">
             START ADVENTURE <span>🚀</span>
           </button>
@@ -96,77 +80,38 @@
           <button class="secondary-btn big-btn" onclick="showPage('historyPage'); renderHistory();">
             PLAYER HISTORY <span>📚</span>
           </button>
-
         </div>
-
       </div>
     </section>
 
-
-    <!-- ================================================== -->
-    <!-- 2. PLAYER NAME PAGE                                -->
-    <!-- Muncul setelah pengguna memilih Start Adventure    -->
-    <!-- ================================================== -->
+    <!-- PLAYER NAME -->
     <section class="page" id="namePage">
-
       <div class="panel narrow">
-
         <div class="section-sticker">STEP 01</div>
-
         <h2>Who's the Player? 👋</h2>
-
-        <p>
-          Before starting your robot adventure, tell us your name!
-        </p>
+        <p>Before starting your robot adventure, tell us your name!</p>
 
         <div class="form-group">
           <label for="playerName">Player Name</label>
-
-          <input
-            type="text"
-            id="playerName"
-            placeholder="Enter your name..."
-            maxlength="30"
-            autocomplete="off"
-          >
+          <input type="text" id="playerName" placeholder="Enter your name..." maxlength="30" autocomplete="off">
         </div>
 
-        <button class="primary-btn full" onclick="startPlayer()">
-          CONTINUE <span>✨</span>
-        </button>
-
-        <button class="secondary-btn full" onclick="showPage('homePage')">
-          ← BACK TO HOME
-        </button>
-
+        <button class="primary-btn full" onclick="startPlayer()">CONTINUE <span>✨</span></button>
+        <button class="secondary-btn full" onclick="showPage('homePage')">← BACK TO HOME</button>
       </div>
     </section>
 
-
-    <!-- ================================================== -->
-    <!-- 3. CONNECT TO ROBOT PAGE                           -->
-    <!-- ================================================== -->
+    <!-- CONNECT ROBOT -->
     <section class="page" id="connectPage">
-
       <div class="section-heading">
-
         <div class="section-sticker">STEP 02</div>
-
         <h2>Connect to Your Robot! 🤖</h2>
-
-        <p>
-          Let's establish a connection between RoboPlayay
-          and your Mini AMR.
-        </p>
-
+        <p>Let's establish a connection between RoboPlayay and your Mini AMR.</p>
       </div>
 
       <div class="connect-layout">
-
         <div class="panel connect-card">
-
           <div class="connect-robot-icon">🤖</div>
-
           <h3>Robot Connection</h3>
 
           <p id="connectionDescription">
@@ -174,61 +119,25 @@
           </p>
 
           <div class="connection-status">
-
             <span class="status-indicator" id="connectionIndicator"></span>
-
-            <strong id="connectionStatus">
-              NOT CONNECTED
-            </strong>
-
+            <strong id="connectionStatus">NOT CONNECTED</strong>
           </div>
 
           <div class="form-group">
-
-            <label for="robotAddress">
-              Robot IP Address
-            </label>
-
-            <input
-              type="text"
-              id="robotAddress"
-              placeholder="Example: 192.168.4.1"
-              autocomplete="off"
-            >
-
+            <label for="robotAddress">Robot IP Address</label>
+            <input type="text" id="robotAddress" placeholder="Example: 192.168.4.1" autocomplete="off">
           </div>
 
           <div class="connect-actions">
-
-            <button
-              class="primary-btn full"
-              id="connectButton"
-              onclick="connectRobot()"
-            >
-              CONNECT TO ROBOT
-            </button>
-
-            <button
-              class="secondary-btn full"
-              id="disconnectButton"
-              onclick="disconnectRobot()"
-            >
-              DISCONNECT
-            </button>
-
+            <button class="primary-btn full" id="connectButton" onclick="connectRobot()">CONNECT TO ROBOT</button>
+            <button class="secondary-btn full" id="disconnectButton" onclick="disconnectRobot()">DISCONNECT</button>
           </div>
 
-          <p class="small-note" id="connectionMessage">
-            Connection status will appear here.
-          </p>
-
+          <p class="small-note" id="connectionMessage">Connection status will appear here.</p>
         </div>
 
-
         <div class="panel connection-info">
-
           <h3>Before You Connect 📡</h3>
-
           <ul>
             <li>Make sure the Mini AMR is powered on.</li>
             <li>Check that your computer or phone is connected to the robot's network.</li>
@@ -237,223 +146,257 @@
           </ul>
 
           <div class="hardware-note">
-
             <strong>Robot Hardware</strong>
-
             <p>
               This Mini AMR uses an ESP32-S3 as its main controller
               and an LD06 LiDAR sensor for environmental scanning.
             </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROBOT EXPLORER -->
+      
+
+      <!-- ========================================= -->
+      <!-- ROBOT EXPLORER                           -->
+      <!-- ========================================= -->
+
+      <div class="panel explorer-panel">
+
+        <div class="explorer-heading">
+
+          <div>
+            <div class="section-sticker">STEP 03</div>
+
+            <h3>Robot Explorer 🗺️</h3>
+
+            <p>
+              Explore the robot's surroundings and select
+              your starting point and destination!
+            </p>
+          </div>
+
+          <span class="tag">LiDAR MAP</span>
+
+        </div>
+
+
+        <!-- START AND GOAL SELECTION -->
+
+        <div class="map-selection-controls">
+
+          <button
+            type="button"
+            class="map-select-btn active"
+            id="selectStartBtn"
+            onclick="setMapSelectionMode('start')">
+
+            🤖 SELECT START
+
+          </button>
+
+          <button
+            type="button"
+            class="map-select-btn"
+            id="selectGoalBtn"
+            onclick="setMapSelectionMode('goal')">
+
+            🏁 SELECT GOAL
+
+          </button>
+
+        </div>
+
+
+        <p class="map-selection-hint" id="mapSelectionHint">
+          Click on the map to place your START position.
+        </p>
+
+
+        <!-- LIDAR MAP -->
+
+        <div
+          class="lidar-map"
+          id="explorerMap"
+          onclick="handleExplorerMapClick(event)"
+          role="application"
+          aria-label="Interactive LiDAR map">
+
+          <div class="map-grid"></div>
+
+
+          <!-- SIMULATED OBSTACLES -->
+
+          <div class="map-obstacle obstacle-one"></div>
+          <div class="map-obstacle obstacle-two"></div>
+          <div class="map-obstacle obstacle-three"></div>
+          <div class="map-obstacle obstacle-four"></div>
+          <div class="map-obstacle obstacle-five"></div>
+
+
+          <!-- START MARKER -->
+
+          <div
+            class="map-robot-marker"
+            id="explorerRobot"
+            style="left:18%; top:78%;">
+
+            <span>🤖</span>
+            <small>START</small>
+
+          </div>
+
+
+          <!-- GOAL MARKER -->
+
+          <div
+            class="map-destination-marker"
+            id="destinationMarker"
+            style="left:82%; top:22%;">
+
+            <span>🏁</span>
+            <small>GOAL</small>
 
           </div>
 
         </div>
 
+
+        <!-- MAP LEGEND -->
+
+        <div class="map-legend">
+
+          <span>🤖 Start Position</span>
+          <span>🏁 Goal Position</span>
+          <span>🟥 Obstacles</span>
+
+        </div>
+
+
+        <!-- MAP INFORMATION NOTE -->
+
+        <p class="map-data-note">
+          ⚠️ Current map uses simulated obstacle data.
+          Real LD06 LiDAR readings will be displayed
+          after ESP32-S3 communication is integrated.
+        </p>
+
       </div>
 
-      <div class="page-actions">
 
-        <button class="secondary-btn" onclick="showPage('namePage')">
-          ← Previous Page
+      <!-- ========================================= -->
+      <!-- CONNECT PAGE NAVIGATION                  -->
+      <!-- ========================================= -->
+
+      <div class="page-actions explorer-actions">
+
+        <button
+          class="secondary-btn"
+          onclick="showPage('namePage')">
+
+          ← PREVIOUS PAGE
+
         </button>
 
-        <button class="primary-btn" onclick="goToSettings()">
+
+        <button
+          class="primary-btn"
+          onclick="goToSettings()">
+
           NEXT: ROBOT CONFIGURATION →
+
         </button>
 
       </div>
 
     </section>
 
+    <!-- ========================================= -->
+    <!-- ROBOT CONFIGURATION PAGE                  -->
+    <!-- ========================================= -->
 
-    <!-- ================================================== -->
-    <!-- 4. ROBOT CONFIGURATION PAGE                        -->
-    <!-- ================================================== -->
     <section class="page" id="settingsPage">
-
       <div class="section-heading">
-
-        <div class="section-sticker">STEP 03</div>
-
+        <div class="section-sticker">STEP 04</div>
         <h2>Robot Configuration ⚙️</h2>
+        <p>Customize your robot's movement before starting the mission.</p>
+      </div>
 
-        <p>
-          Customize your robot's movement before starting the mission.
-        </p>
-
+      <div class="panel selected-destination-panel">
+        <h3>🏁 Your Selected Destination</h3>
+        <p id="selectedDestinationSummary">Your destination is ready.</p>
+        <button class="secondary-btn" onclick="showPage('connectPage')">← CHANGE DESTINATION</button>
       </div>
 
       <div class="settings-grid">
-
-        <!-- SPEED -->
         <div class="panel setting-card">
-
           <div class="setting-icon">🏎️</div>
-
           <label for="speed">Robot Speed</label>
-
-          <strong>
-            <span id="speedValue">60</span>%
-          </strong>
-
-          <input
-            id="speed"
-            type="range"
-            min="20"
-            max="100"
-            value="60"
-            oninput="updateSettings()"
-          >
-
-          <p>
-            Adjust the robot's movement speed.
-          </p>
-
+          <strong><span id="speedValue">60</span>%</strong>
+          <input id="speed" type="range" min="20" max="100" value="60" oninput="updateSettings()">
+          <p>Adjust the robot's movement speed.</p>
         </div>
 
-
-        <!-- SAFETY DISTANCE -->
         <div class="panel setting-card">
-
           <div class="setting-icon">🛡️</div>
-
           <label for="safety">Safety Distance</label>
-
-          <strong>
-            <span id="safetyValue">20</span> cm
-          </strong>
-
-          <input
-            id="safety"
-            type="range"
-            min="10"
-            max="50"
-            value="20"
-            oninput="updateSettings()"
-          >
-
-          <p>
-            Set the minimum distance between the robot and an obstacle.
-          </p>
-
+          <strong><span id="safetyValue">20</span> cm</strong>
+          <input id="safety" type="range" min="10" max="50" value="20" oninput="updateSettings()">
+          <p>Set the minimum distance between the robot and an obstacle.</p>
         </div>
 
-
-        <!-- AVOIDANCE ANGLE -->
         <div class="panel setting-card">
-
           <div class="setting-icon">↪️</div>
-
           <label for="angle">Avoidance Angle</label>
-
-          <strong>
-            <span id="angleValue">45</span>°
-          </strong>
-
-          <input
-            id="angle"
-            type="range"
-            min="15"
-            max="90"
-            step="5"
-            value="45"
-            oninput="updateSettings()"
-          >
-
-          <p>
-            Set the turning angle used during obstacle avoidance.
-          </p>
-
+          <strong><span id="angleValue">45</span>°</strong>
+          <input id="angle" type="range" min="15" max="90" step="5" value="45" oninput="updateSettings()">
+          <p>Set the turning angle used during obstacle avoidance.</p>
         </div>
-
       </div>
 
-
-      <!-- CONFIGURATION SUMMARY -->
       <div class="panel prediction">
-
         <h3>🔮 Mission Configuration</h3>
-
-        <p id="predictionText">
-          Adjust the robot parameters before starting your mission.
-        </p>
-
+        <p id="predictionText">Adjust the robot parameters before starting your mission.</p>
       </div>
-
 
       <div class="page-actions">
-
-        <button class="secondary-btn" onclick="showPage('connectPage')">
-          ← Previous Page
-        </button>
-
-        <button class="primary-btn" onclick="prepareMission()">
-          NEXT: MISSION CONTROL →
-        </button>
-
+        <button class="secondary-btn" onclick="showPage('connectPage')">← Previous Page</button>
+        <button class="primary-btn" onclick="prepareMission()">NEXT: LIVE ARENA →</button>
       </div>
-
     </section>
 
-
-    <!-- ================================================== -->
-    <!-- 5. MISSION CONTROL PAGE                            -->
-    <!-- ================================================== -->
+    <!-- LIVE ARENA -->
     <section class="page" id="missionPage">
-
       <div class="section-heading">
-
-        <div class="section-sticker">STEP 04</div>
-
-        <h2>Mission Control! 🚦</h2>
-
-        <p>
-          Watch your robot navigate through the environment
-          and reach its destination.
-        </p>
-
+        <div class="section-sticker">STEP 05</div>
+        <h2>Live Arena! 🚦</h2>
+        <p>Watch your robot move toward its destination!</p>
       </div>
 
-
       <div class="workspace">
-
-        <!-- LIVE ARENA -->
         <div class="panel mission-arena-panel">
-
           <div class="arena-header">
-
-            <h3>Live Robot Arena</h3>
-
-            <span class="tag" id="missionStatus">
-              READY
-            </span>
-
+            <h3>Live Robot View</h3>
+            <span class="tag" id="missionStatus">READY</span>
           </div>
 
-          <div id="missionArena" class="arena">
-
-            <!--
-              Arena visualization will be controlled by script.js.
-              LiDAR scan and robot position should be rendered here.
-            -->
-
+          <div class="live-view-caption">
+            <span>🤖 Robot Movement Visualization</span>
+            <small>START → DESTINATION</small>
           </div>
+
+          <div id="missionArena" class="arena live-arena"></div>
 
           <div class="legend">
-
             <span>🤖 Robot</span>
             <span>🟠 Obstacle</span>
             <span>🏁 Destination</span>
             <span>🔵 Robot Path</span>
-
           </div>
-
         </div>
 
-
-        <!-- ROBOT TELEMETRY -->
         <div class="panel mission-info">
-
           <h3>Robot Telemetry 📊</h3>
 
           <div class="metric">
@@ -480,10 +423,7 @@
             <div id="progressBar"></div>
           </div>
 
-
-          <!-- SENSOR STATUS -->
           <div class="sensor-status">
-
             <h4>Sensor Status</h4>
 
             <div class="sensor-row">
@@ -500,546 +440,242 @@
               <span>ESP32-S3</span>
               <strong id="controllerStatus">WAITING</strong>
             </div>
-
           </div>
 
-
-          <!-- MISSION BUTTONS -->
-          <button
-            class="primary-btn full"
-            id="runButton"
-            onclick="runMission()"
-          >
-            ▶ RUN MISSION
-          </button>
-
-          <button
-            class="danger-btn full"
-            id="stopButton"
-            onclick="stopMission()"
-          >
-            ■ STOP ROBOT
-          </button>
-
+          <button class="primary-btn full" id="runButton" onclick="runMission()">▶ START ROBOT</button>
+          <button class="danger-btn full" id="stopButton" onclick="stopMission()">■ STOP ROBOT</button>
         </div>
-
       </div>
-
 
       <div class="page-actions">
-
-        <button class="secondary-btn" onclick="showPage('settingsPage')">
-          ← Previous Page
-        </button>
-
+        <button class="secondary-btn" onclick="showPage('settingsPage')">← Previous Page</button>
       </div>
-
     </section>
 
-
-    <!-- ================================================== -->
-    <!-- 6. MISSION RESULTS PAGE                            -->
-    <!-- ================================================== -->
+    <!-- MISSION RESULTS -->
     <section class="page" id="resultsPage">
-
       <div class="section-heading">
-
         <div class="section-sticker">MISSION REPORT</div>
-
         <h2 id="resultTitle">Mission Results! 🎉</h2>
-
-        <p id="resultGreeting">
-          Great job, Engineer!
-        </p>
-
+        <p id="resultGreeting">Great job, Engineer!</p>
       </div>
 
-
-      <!-- RESULT STATUS -->
       <div class="panel result-status-panel">
-
-        <span class="result-status-label">
-          MISSION STATUS
-        </span>
-
-        <strong id="resultStatus">
-          COMPLETED
-        </strong>
-
-        <p id="resultStatusDescription">
-          Your mission data is ready to review.
-        </p>
-
+        <span class="result-status-label">MISSION STATUS</span>
+        <strong id="resultStatus">COMPLETED</strong>
+        <p id="resultStatusDescription">Your mission data is ready to review.</p>
       </div>
 
+      
+<div class="results-grid">
+  <div class="panel result-card">
+    <span>Travel Distance</span>
+    <strong id="resultDistance">0 m</strong>
+    <small>Total distance traveled by the robot.</small>
+  </div>
 
-      <!-- RESULT METRICS -->
-      <div class="results-grid">
+  <div class="panel result-card">
+    <span>Travel Time</span>
+    <strong id="resultTime">0 s</strong>
+    <small>Total time taken during the mission.</small>
+  </div>
 
-        <div class="panel result-card">
-
-          <span>Travel Distance</span>
-
-          <strong id="resultDistance">
-            0 m
-          </strong>
-
-          <small>Total distance traveled by the robot.</small>
-
-        </div>
-
-
-        <div class="panel result-card">
-
-          <span>Displacement</span>
-
-          <strong id="resultDisplacement">
-            0 m
-          </strong>
-
-          <small>Shortest straight-line change in position.</small>
-
-        </div>
+  <div class="panel result-card">
+    <span>Average Speed</span>
+    <strong id="resultAverageSpeed">0 m/s</strong>
+    <small>Total distance divided by travel time.</small>
+  </div>
+</div>
 
 
-        <div class="panel result-card">
-
-          <span>Travel Time</span>
-
-          <strong id="resultTime">
-            0 s
-          </strong>
-
-          <small>Total time taken during the mission.</small>
-
-        </div>
-
-
-        <div class="panel result-card">
-
-          <span>Average Speed</span>
-
-          <strong id="resultAverageSpeed">
-            0 m/s
-          </strong>
-
-          <small>Total distance divided by travel time.</small>
-
-        </div>
-
-      </div>
-
-
-      <!-- RESULT EXPLANATION -->
       <div class="panel">
-
         <h3>What Did We Learn? 🧠</h3>
-
         <p id="resultExplanation">
           Review your robot's movement data to understand
-          the relationship between distance, displacement,
-          time, and speed.
+          the relationship between distance, time, and speed.
         </p>
-
       </div>
 
-
-      <!-- RESULT ACTIONS -->
       <div class="page-actions wrap-actions">
-
-        <button
-          class="primary-btn"
-          onclick="openLearningCentre()"
-        >
-          GO TO LEARNING CENTRE →
-        </button>
-
-        <button
-          class="secondary-btn"
-          onclick="finishSessionAndOpenHistory()"
-        >
-          FINISH SESSION
-        </button>
-
+        <button class="primary-btn" onclick="openLearningCentre()">GO TO LEARNING CENTRE →</button>
+        <button class="secondary-btn" onclick="finishSessionAndOpenHistory()">FINISH SESSION</button>
       </div>
-
     </section>
 
-
-    <!-- ================================================== -->
-    <!-- 7. LEARNING CENTRE PAGE                            -->
-    <!-- Content loaded from learningcentre folder          -->
-    <!-- ================================================== -->
+    <!-- LEARNING CENTRE -->
     <section class="page" id="learningPage">
-
-      <div id="learningMount">
-
-        <!--
-          learning-content.html will be loaded into this element
-          by learning.js.
-        -->
-
-      </div>
-
+      <div id="learningMount"></div>
     </section>
 
-
-    <!-- ================================================== -->
-    <!-- 8. NEXT STEP PAGE                                  -->
-    <!-- Choose repeat mission or finish session             -->
-    <!-- ================================================== -->
+    <!-- NEXT STEP -->
     <section class="page" id="nextStepPage">
-
       <div class="panel narrow next-step-panel">
-
         <div class="section-sticker">GREAT WORK!</div>
-
         <div class="next-step-icon">🎉🤖</div>
-
         <h2>What's Next, Engineer?</h2>
-
         <p>
           You have completed the Learning Centre.
           Would you like to try another mission or finish your session?
         </p>
 
-
         <div class="next-step-actions">
-
-          <button
-            class="primary-btn full"
-            onclick="retryMission()"
-          >
-            🔁 TRY ANOTHER MISSION
-          </button>
-
-          <button
-            class="secondary-btn full"
-            onclick="finishSessionAndOpenHistory()"
-          >
-            FINISH SESSION 🏁
-          </button>
-
+          <button class="primary-btn full" onclick="retryMission()">🔁 TRY ANOTHER MISSION</button>
+          <button class="secondary-btn full" onclick="finishSessionAndOpenHistory()">FINISH SESSION 🏁</button>
         </div>
-
       </div>
-
     </section>
 
-
-    <!-- ================================================== -->
-    <!-- 9. MISSION COMPARISON PAGE                         -->
-    <!-- Compare Mission 1 and Mission 2                    -->
-    <!-- ================================================== -->
+    <!-- MISSION COMPARISON -->
     <section class="page" id="comparePage">
-
       <div class="section-heading">
-
         <div class="section-sticker">EXPERIMENT REPORT</div>
-
         <h2>Compare Your Missions! 🔬</h2>
-
-        <p>
-          See how your robot performed in the first
-          and second mission.
-        </p>
-
+        <p>See how your robot performed in the first and second mission.</p>
       </div>
 
-
       <div class="comparison-grid">
-
-        <!-- MISSION 1 -->
         <div class="panel comparison-card">
-
           <div class="comparison-heading">
             <span class="comparison-number">01</span>
             <h3>Mission 1</h3>
           </div>
 
-          <div class="metric">
-            <span>Distance</span>
-            <strong id="compareDistance1">-</strong>
-          </div>
-
-          <div class="metric">
-            <span>Displacement</span>
-            <strong id="compareDisplacement1">-</strong>
-          </div>
-
-          <div class="metric">
-            <span>Time</span>
-            <strong id="compareTime1">-</strong>
-          </div>
-
-          <div class="metric">
-            <span>Average Speed</span>
-            <strong id="compareSpeed1">-</strong>
-          </div>
-
+          <div class="metric"><span>Distance</span><strong id="compareDistance1">-</strong></div>
+          <div class="metric"><span>Displacement</span><strong id="compareDisplacement1">-</strong></div>
+          <div class="metric"><span>Time</span><strong id="compareTime1">-</strong></div>
+          <div class="metric"><span>Average Speed</span><strong id="compareSpeed1">-</strong></div>
         </div>
 
-
-        <!-- MISSION 2 -->
         <div class="panel comparison-card">
-
           <div class="comparison-heading">
             <span class="comparison-number">02</span>
             <h3>Mission 2</h3>
           </div>
 
-          <div class="metric">
-            <span>Distance</span>
-            <strong id="compareDistance2">-</strong>
-          </div>
-
-          <div class="metric">
-            <span>Displacement</span>
-            <strong id="compareDisplacement2">-</strong>
-          </div>
-
-          <div class="metric">
-            <span>Time</span>
-            <strong id="compareTime2">-</strong>
-          </div>
-
-          <div class="metric">
-            <span>Average Speed</span>
-            <strong id="compareSpeed2">-</strong>
-          </div>
-
+          <div class="metric"><span>Distance</span><strong id="compareDistance2">-</strong></div>
+          <div class="metric"><span>Displacement</span><strong id="compareDisplacement2">-</strong></div>
+          <div class="metric"><span>Time</span><strong id="compareTime2">-</strong></div>
+          <div class="metric"><span>Average Speed</span><strong id="compareSpeed2">-</strong></div>
         </div>
-
       </div>
 
-
-      <!-- COMPARISON SUMMARY -->
-      <div class="panel comparison-summary">
-
-        <h3>Mission Comparison Summary 📈</h3>
-
-        <div id="comparisonResult">
-          Complete both missions to see the comparison.
-        </div>
-
+      <div class="panel">
+        <h3>Mission Comparison Summary 📊</h3>
+        <p id="comparisonSummary">Complete both missions to compare your results.</p>
       </div>
-
 
       <div class="page-actions">
-
-        <button
-          class="secondary-btn"
-          onclick="showPage('historyPage'); renderHistory();"
-        >
-          VIEW HISTORY
-        </button>
-
-        <button
-          class="primary-btn"
-          onclick="finishSessionAndOpenHistory()"
-        >
-          FINISH SESSION →
-        </button>
-
+        <button class="secondary-btn" onclick="showPage('historyPage'); renderHistory();">← PLAYER HISTORY</button>
+        <button class="primary-btn" onclick="finishSessionAndOpenHistory()">FINISH SESSION</button>
       </div>
-
     </section>
 
-
-    <!-- ================================================== -->
-    <!-- 10. PLAYER HISTORY PAGE                            -->
-    <!-- Accessible directly from Welcome Page               -->
-    <!-- ================================================== -->
+    <!-- PLAYER HISTORY -->
     <section class="page" id="historyPage">
-
       <div class="section-heading">
-
-        <div class="section-sticker">YOUR JOURNEY</div>
-
+        <div class="section-sticker">YOUR ADVENTURES</div>
         <h2>Player History 📚</h2>
-
-        <p>
-          Search your player name and explore your previous
-          Mini AMR adventures.
-        </p>
-
+        <p>Find your saved robot experiments and review your progress.</p>
       </div>
 
-
-      <!-- PLAYER SEARCH -->
       <div class="panel history-search-panel">
-
-        <h3>Find Your Adventure 🔎</h3>
-
-        <p>
-          Enter your player name to find your saved sessions.
-        </p>
+        <h3>Find Player 🔎</h3>
 
         <div class="history-search">
-
-          <input
-            type="text"
-            id="historyPlayerName"
-            placeholder="Enter player name..."
-            autocomplete="off"
-          >
-
-          <button
-            class="primary-btn"
-            onclick="searchPlayerHistory()"
-          >
-            SEARCH
-          </button>
-
+          <input type="text" id="historyPlayerName" placeholder="Enter player name..." autocomplete="off">
+          <button class="primary-btn" onclick="searchPlayerHistory()">SEARCH</button>
         </div>
 
-        <p
-          id="historySearchMessage"
-          class="small-note"
-          aria-live="polite"
-        >
+        <p id="historySearchMessage" class="small-note" aria-live="polite">
           Search for a player to see their experiment history.
         </p>
-
       </div>
 
-
-      <!-- PLAYER INFORMATION -->
-      <div
-        class="panel player-history-summary"
-        id="playerHistorySummary"
-        style="display: none;"
-      >
-
+      <div class="panel player-history-summary" id="playerHistorySummary" style="display:none;">
         <h3>Player Information 👤</h3>
 
-        <div class="metric">
-          <span>Player Name</span>
-          <strong id="historyPlayerDisplay">-</strong>
-        </div>
-
-        <div class="metric">
-          <span>Total Sessions</span>
-          <strong id="historySessionCount">0</strong>
-        </div>
-
-        <div class="metric">
-          <span>Total Missions</span>
-          <strong id="historyMissionCount">0</strong>
-        </div>
-
+        <div class="metric"><span>Player Name</span><strong id="historyPlayerDisplay">-</strong></div>
+        <div class="metric"><span>Total Sessions</span><strong id="historySessionCount">0</strong></div>
+        <div class="metric"><span>Total Missions</span><strong id="historyMissionCount">0</strong></div>
       </div>
 
-
-      <!-- SAVED SESSIONS -->
       <div class="panel">
-
         <div class="history-header">
-
           <div>
             <h3>Saved Experiments 📝</h3>
-            <p class="small-note">
-              Your completed and stopped missions will appear here.
-            </p>
+            <p class="small-note">Your completed and stopped missions will appear here.</p>
           </div>
 
-          <button
-            class="secondary-btn"
-            onclick="clearHistory()"
-          >
-            CLEAR HISTORY
-          </button>
-
+          <button class="secondary-btn" onclick="clearHistory()">CLEAR HISTORY</button>
         </div>
 
-
-        <div
-          id="historyList"
-          class="history-list"
-        >
-
+        <div id="historyList" class="history-list">
           <div class="empty-history">
             <div class="empty-history-icon">🗂️</div>
-
             <h3>No History Yet</h3>
-
-            <p>
-              Search your player name to see your saved adventures.
-            </p>
+            <p>Search your player name to see your saved adventures.</p>
           </div>
-
         </div>
-
       </div>
 
+      
+<!-- HISTORY DETAIL POPUP -->
+ 
+<!-- HISTORY DETAIL POPUP -->
+<dialog id="historyDialog" class="history-dialog">
 
-      <!-- HISTORY DETAIL -->
-      <div
-        class="panel"
-        id="historyDetail"
-        style="display: none;"
-      >
+  <div class="history-dialog-header">
+    <div>
+      <span class="history-modal-label">EXPERIMENT REPORT</span>
+      <h3>Mission Details 📋</h3>
+    </div>
 
-        <h3>Session Details 📋</h3>
-
-        <div id="historyDetailContent"></div>
-
-      </div>
-
-
-      <!-- HISTORY ACTIONS -->
-      <div class="page-actions">
-
-        <button
-          class="secondary-btn"
-          onclick="showPage('homePage')"
-        >
-          ← BACK TO HOME
-        </button>
-
-        <button
-          class="primary-btn"
-          onclick="startNewSessionFromHistory()"
-        >
-          START NEW ADVENTURE 🚀
-        </button>
-
-      </div>
-
-    </section>
-
-  </main>
-
-
-  <!-- ================================================== -->
-  <!-- WALKING ROBOTS DECORATION                          -->
-  <!-- ================================================== -->
-  <div class="robot-parade" aria-hidden="true">
-
-    <div class="parade-path"></div>
-
-    <div class="parade-bot bot-one">🤖</div>
-    <div class="parade-bot bot-two">🦾</div>
-    <div class="parade-bot bot-three">🤖</div>
-    <div class="parade-bot bot-four">🦿</div>
-    <div class="parade-bot bot-five">🤖</div>
-    <div class="parade-bot bot-six">🦾</div>
-
+    <button
+      type="button"
+      class="history-modal-close"
+      onclick="document.getElementById('historyDialog').close()">
+      ✕
+    </button>
   </div>
-  <!-- FOOTER -->
-<footer class="footer">
-  <p>RoboPlayay! · Mini AMR Learning Adventure</p>
-</footer>
 
-  <!-- ================================================== -->
-  <!-- JAVASCRIPT                                         -->
-  <!-- ================================================== -->
+  <div id="historyDialogContent"></div>
 
-  <!-- MAIN WEBSITE JAVASCRIPT -->
+  <button
+    type="button"
+    class="primary-btn full history-modal-done"
+    onclick="document.getElementById('historyDialog').close()">
+    CLOSE
+  </button>
+
+</dialog>
+
+
+<!-- HISTORY PAGE NAVIGATION -->
+<div class="page-actions">
+
+  <button
+    class="secondary-btn"
+    onclick="showPage('homePage')">
+    ← BACK TO HOME
+  </button>
+
+  <button
+    class="primary-btn"
+    onclick="startNewSessionFromHistory()">
+    START NEW ADVENTURE
+  </button>
+  <footer class="footer">
+    <div class="footer-robots">
+      <span>🤖</span>
+      <span>🩷</span>
+      <span>🤖</span>
+      <span>💛</span>
+      <span>🤖</span>
+    </div>
+    <p>ROBOPlayAY! — Learn, Explore, and Play with Robots!</p>
+  </footer>
+
   <script src="script.js"></script>
-
-  <!-- LEARNING CENTRE JAVASCRIPT -->
   <script src="learningcentre/learning.js"></script>
-
 </body>
 </html>
