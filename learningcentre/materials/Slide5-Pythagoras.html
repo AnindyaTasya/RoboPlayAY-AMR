@@ -35,12 +35,12 @@
     </p>
   </div>
 
-   <img
-    src="learningcentre/images/pythagoras.jpg"
-    alt="Hubungan kecepatan, jarak, dan waktu"
-    class="material-image"
-    onerror="this.style.display='none'"
-
+  <img
+  src="learningcentre/images/pythagoras.jpg"
+  alt="Ilustrasi Teorema Pythagoras"
+  class="material-image"
+  onerror="this.style.display='none'"
+>
   <h3>🧮 Formula Corner</h3>
 
   <div class="formula-box">
@@ -151,7 +151,14 @@
 
 </article>
 
+
 <script>
+function formatPythagorasNumber(value) {
+  return Number(value.toFixed(2))
+    .toString()
+    .replace(".", ",");
+}
+
 function calculatePythagoras() {
   const x = Number(
     document.getElementById("pythX").value
@@ -164,6 +171,8 @@ function calculatePythagoras() {
   const result = document.getElementById("pythResult");
 
   if (
+    document.getElementById("pythX").value.trim() === "" ||
+    document.getElementById("pythY").value.trim() === "" ||
     !Number.isFinite(x) ||
     !Number.isFinite(y)
   ) {
@@ -171,12 +180,17 @@ function calculatePythagoras() {
     return;
   }
 
-  const distance = Math.sqrt(x * x + y * y);
+  const xSquared = x * x;
+  const ySquared = y * y;
+  const sum = xSquared + ySquared;
+  const distance = Math.sqrt(sum);
 
   result.innerHTML =
     `c = √(x² + y²)<br>` +
-    `c = √(${x}² + ${y}²)<br>` +
-    `c = √(${(x*x).toFixed(2)} + ${(y*y).toFixed(2)})<br>` +
-    `<strong>Jarak lurus = ${distance.toFixed(3)} m</strong>`;
+    `c = √(${formatPythagorasNumber(x)}² + ${formatPythagorasNumber(y)}²)<br>` +
+    `c = √(${formatPythagorasNumber(xSquared)} + ${formatPythagorasNumber(ySquared)})<br>` +
+    `c = √(${formatPythagorasNumber(sum)})<br>` +
+    `<strong>Jarak lurus = ${formatPythagorasNumber(distance)} m</strong>`;
 }
 </script>
+
